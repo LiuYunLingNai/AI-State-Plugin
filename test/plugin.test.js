@@ -36,10 +36,10 @@ globalThis.logger ??= {
   debug() {},
 }
 
-test('入口 index.js 正确加载全部 6 个 apps 且正则合法', async () => {
+test('入口 index.js 正确加载全部 7 个 apps 且正则合法', async () => {
   const { apps } = await import('../index.js')
   const keys = Object.keys(apps).sort()
-  assert.deepEqual(keys, ['forecast', 'help', 'history', 'quota', 'status', 'subscribe'])
+  assert.deepEqual(keys, ['forecast', 'help', 'history', 'quota', 'status', 'subscribe', 'update'])
 
   for (const [key, AppClass] of Object.entries(apps)) {
     const instance = new AppClass()
@@ -73,6 +73,9 @@ test('入口 index.js 正确加载全部 6 个 apps 且正则合法', async () =
   assert.deepEqual(matchCmd('#codex额度 5h 78% 18:45\nWeekly 42% 3d'), ['quota.parseAndSaveQuota'])
   assert.deepEqual(matchCmd('#codex计算 42 3.5 17.5'), ['quota.calcDailyBudget'])
   assert.deepEqual(matchCmd('#codex订阅'), ['subscribe.enableGroupPush'])
+  assert.deepEqual(matchCmd('#codex更新'), ['update.updatePlugin'])
+  assert.deepEqual(matchCmd('#CX强制更新'), ['update.updatePlugin'])
+  assert.deepEqual(matchCmd('#codex更新日志'), ['update.updatePlugin'])
   assert.deepEqual(matchCmd('#CODEX帮助'), ['help.showHelp'])
 })
 

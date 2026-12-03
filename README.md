@@ -24,13 +24,17 @@ git clone --depth=1 https://gh-proxy.com/https://github.com/LiuYunLingNai/codex-
 
 ### 更新插件
 
-在云崽根目录执行：
+机器人主人可以直接在聊天中发送：
+
+- `#codex更新` / `#cx更新`：拉取最新版本
+- `#codex强制更新` / `#cx强制更新`：强制覆盖更新
+- `#codex更新日志` / `#cx更新日志`：查看近期更新记录
+
+也可以在云崽根目录手动执行：
 
 ```bash
 git -C ./plugins/codex-reset-plugin pull
 ```
-
-或使用云崽自带的 `#更新` / 锅巴面板更新后重启即可。
 
 ### 卸载插件
 

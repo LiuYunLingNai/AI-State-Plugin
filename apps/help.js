@@ -38,6 +38,7 @@ const HELP_GROUPS = [
       { cmd: '#codex订阅 / #codex关闭推送', alias: '#codex开启推送、#codex取消订阅', desc: '群主/管理员/主人开关本群自动播报（新全局/备用重置与官方服务变更）' },
       { cmd: '#codex推送状态', alias: '#cx推送状态', desc: '查看轮询开关、频率、本群订阅状态与基线检查时间' },
       { cmd: '#codex立即检查', alias: '仅机器人主人', desc: '手动触发一次轮询比对并推送最新变更' },
+      { cmd: '#codex更新 / #codex强制更新', alias: '#cx更新、#codex更新日志', desc: '主人拉取插件最新代码或查看近期提交更新日志' },
     ],
   },
 ]
