@@ -132,16 +132,27 @@ export function formatRelativeAge(iso, nowMs = Date.now()) {
 }
 
 export function formatProbability(val) {
+  const ringCircumference = 226.19 // 2 * PI * 36
   if (val === null || val === undefined || Number.isNaN(Number(val))) {
-    return { text: '暂无可靠概率', pct: null, available: false }
+    return {
+      text: '暂无可靠概率',
+      shortText: 'N/A',
+      pct: null,
+      available: false,
+      ringCirc: ringCircumference,
+      ringOffset: ringCircumference,
+    }
   }
   const num = Number(val)
   const pct = num <= 1 ? num * 100 : num
   const clamped = Math.max(0, Math.min(100, pct))
   return {
     text: `${clamped.toFixed(1)}%`,
+    shortText: `${clamped.toFixed(0)}%`,
     pct: clamped,
     available: true,
+    ringCirc: ringCircumference,
+    ringOffset: Number((ringCircumference * (1 - clamped / 100)).toFixed(2)),
   }
 }
 

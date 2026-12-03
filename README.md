@@ -42,7 +42,7 @@ git -C ./plugins/codex-reset-plugin pull
 
 支持两种方式修改配置（修改后即时生效，仅更改轮询 Cron 需重启）：
 
-1. **锅巴面板（推荐）**：进入锅巴 Web 面板 → **插件管理** → **Codex Reset 监控助手**，可视化配置 API 地址、响应语言、缓存秒数、HTTP/HTTPS 代理、图片渲染开关、显示时区、轮询 Cron 和推送群组。
+1. **锅巴面板（推荐）**：进入锅巴 Web 面板 → **插件管理** → **Codex Reset 监控助手**，可视化配置 API 地址、响应语言、缓存秒数、HTTP/HTTPS 代理、**视觉主题（Clarity 明亮松绿报刊风 / Obsidian 深邃暗夜仪表盘风）**、**高清缩放倍率**、图片渲染开关、显示时区、轮询 Cron 和推送群组。
 2. **手动编辑**：修改 `plugins/codex-reset-plugin/config/config/config.yaml`（请勿直接改 `default_config/config.yaml`）。
 
 > 若部署服务器无法直连 `codexreset.dev`，在配置的 `api.proxy` 中填写代理地址（例如 `http://127.0.0.1:7890`）即可。

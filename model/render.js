@@ -40,6 +40,8 @@ export async function renderTemplate(templateName, data = {}) {
       imgType: cfg.display.imgType || 'png',
       quality: cfg.display.quality || 92,
       cssHref,
+      theme: cfg.display.theme || 'clarity',
+      renderScale: cfg.display.renderScale || 1.4,
       pluginName: PLUGIN_NAME,
       timezone: cfg.display.timezone,
       pageGotoParams: { waitUntil: 'load' },

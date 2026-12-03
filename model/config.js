@@ -34,6 +34,9 @@ function normalizeConfig(raw) {
 
   cfg.display = cfg.display || {}
   cfg.display.renderImage = cfg.display.renderImage !== false
+  cfg.display.theme = cfg.display.theme === 'obsidian' ? 'obsidian' : 'clarity'
+  const scaleNum = Number(cfg.display.renderScale)
+  cfg.display.renderScale = Number.isFinite(scaleNum) ? Math.max(1, Math.min(2, scaleNum)) : 1.4
   cfg.display.imgType = cfg.display.imgType === 'jpeg' ? 'jpeg' : 'png'
   cfg.display.quality = Math.max(50, Math.min(100, Number(cfg.display.quality) || 92))
   cfg.display.timezone = String(cfg.display.timezone || 'Asia/Shanghai').trim() || 'Asia/Shanghai'

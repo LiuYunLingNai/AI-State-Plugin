@@ -75,6 +75,25 @@ export function supportGuoba() {
           componentProps: { checkedValue: true, unCheckedValue: false },
         },
         {
+          field: 'display.theme',
+          label: '卡片视觉主题',
+          bottomHelpMessage: 'clarity=纸白印刷风（默认）；obsidian=哑光炭黑风',
+          component: 'Select',
+          componentProps: {
+            options: [
+              { label: 'Clarity 纸白印刷风（默认）', value: 'clarity' },
+              { label: 'Obsidian 哑光炭黑风', value: 'obsidian' },
+            ],
+          },
+        },
+        {
+          field: 'display.renderScale',
+          label: '高清缩放倍率',
+          bottomHelpMessage: '控制截图清晰度（1.0 ~ 2.0，默认 1.4）',
+          component: 'InputNumber',
+          componentProps: { min: 1, max: 2, step: 0.1 },
+        },
+        {
           field: 'display.imgType',
           label: '图片格式',
           component: 'Select',

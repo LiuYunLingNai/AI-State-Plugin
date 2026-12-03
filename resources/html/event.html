@@ -1,95 +1,85 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="{{theme || 'clarity'}}">
 <head>
   <meta charset="UTF-8" />
   <link rel="stylesheet" href="{{cssHref}}" />
 </head>
 <body>
-  <div id="container">
-    <div class="header">
-      <div class="brand">
-        <div class="brand-mark">CR</div>
+  <div id="container" style="zoom: {{renderScale || 1.4}};">
+    <div class="page">
+      <div class="doc-header">
         <div>
-          <div class="brand-title">重置事件原始证据</div>
-          <div class="brand-sub">单条事件核验详情 · /api/events/{{ev.id}}</div>
+          <div class="doc-title">{{ev.title}}</div>
+          <div class="doc-sub mono">/api/events/{{ev.id}}</div>
         </div>
-      </div>
-      <div class="header-meta">
-        <div>渲染于 <span class="mono">{{generatedAt}}</span></div>
-        <div>时区：{{timezone}}</div>
-      </div>
-    </div>
-
-    <div class="card hero-card tone-{{ev.typeTone}}">
-      <div class="hero-top">
-        <div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <span class="badge tone-{{ev.typeTone}}">{{ev.typeLabel}}</span>
-            <span class="badge tone-{{ev.statusTone}}">{{ev.statusLabel}}</span>
-            {{if ev.origin}}<span class="badge tone-slate">{{ev.origin}}</span>{{/if}}
+        <div class="doc-meta">
+          <div style="display:flex;gap:6px;justify-content:flex-end;">
+            <span class="tag tone-{{ev.typeTone}}">{{ev.typeLabel}}</span>
+            <span class="tag tone-{{ev.statusTone}}">{{ev.statusLabel}}</span>
           </div>
-          <div class="hero-title">{{ev.title}}</div>
+          <div style="margin-top:4px;">时区 {{timezone}}</div>
         </div>
-        <span class="badge tone-slate mono">{{ev.id}}</span>
       </div>
-      {{if ev.summary}}<div class="hero-desc">{{ev.summary}}</div>{{/if}}
-    </div>
 
-    <div class="card">
-      <div class="section-title">
-        <span>结构化字段</span>
-        <span class="section-hint">时间基准：{{ev.timeBasis}} · 精度：{{ev.timePrecision}}</span>
+      {{if ev.evidenceText}}
+      <div class="section">
+        <div class="sec-head">
+          <span class="sec-title">原始证据原文</span>
+          <span class="sec-note mono">evidence_text</span>
+        </div>
+        <div class="citation prominent">{{ev.evidenceText}}</div>
       </div>
-      <div class="detail-grid">
-        <div class="detail-cell">
-          <div class="kv-label">公告 / 记录时间</div>
-          <div class="kv-value mono" style="font-size:14.5px;">{{ev.timeText}}</div>
-          {{if ev.timeRelative}}<div class="kv-sub">{{ev.timeRelative}}</div>{{/if}}
-        </div>
-        <div class="detail-cell">
-          <div class="kv-label">独立核验状态</div>
-          <div class="kv-value" style="font-size:14.5px;">{{ev.verifiedAtText}}</div>
-          <div class="kv-sub">状态枚举：{{ev.status}}</div>
-        </div>
-        <div class="detail-cell">
-          <div class="kv-label">适用范围</div>
-          <div class="kv-value" style="font-size:14px;">{{ev.scope || '以原始公告所述账户为准'}}</div>
-        </div>
-        <div class="detail-cell">
-          <div class="kv-label">来源作者</div>
-          <div class="kv-value" style="font-size:14px;">{{ev.sourceAuthor || '未知'}}</div>
-        </div>
-        {{if ev.sourceUrl}}
-        <div class="detail-cell full">
-          <div class="kv-label">原始来源链接</div>
-          <div class="url-text mono">{{ev.sourceUrl}}</div>
-        </div>
-        {{/if}}
-      </div>
-    </div>
+      {{/if}}
 
-    {{if ev.evidenceText}}
-    <div class="card">
-      <div class="section-title">
-        <span>原始证据原文（evidence_text）</span>
-        <span class="section-hint">保留未翻译原文以供核验</span>
+      <div class="section {{if !ev.summary && !ev.notes}}last{{/if}}">
+        <div class="sec-head">
+          <span class="sec-title">记录详情</span>
+          <span class="sec-note">时间基准：{{ev.timeBasis}}（精度 {{ev.timePrecision}}）</span>
+        </div>
+        <table class="spec-table">
+          <tr>
+            <th>事件 ID</th>
+            <td class="mono">{{ev.id}}{{if ev.origin}} · {{ev.origin}}{{/if}}</td>
+          </tr>
+          <tr>
+            <th>公告 / 记录时间</th>
+            <td><span class="mono">{{ev.timeText}}</span>{{if ev.timeRelative}}（{{ev.timeRelative}}）{{/if}}</td>
+          </tr>
+          <tr>
+            <th>独立核验</th>
+            <td>{{ev.verifiedAtText}}（状态：<span class="mono">{{ev.status}}</span>）</td>
+          </tr>
+          <tr>
+            <th>适用范围</th>
+            <td>{{ev.scope || '以原始公告所述账户为准'}}</td>
+          </tr>
+          <tr>
+            <th>来源作者</th>
+            <td>{{ev.sourceAuthor || '未知'}}</td>
+          </tr>
+          {{if ev.sourceUrl}}
+          <tr>
+            <th>原始链接</th>
+            <td class="url-text mono">{{ev.sourceUrl}}</td>
+          </tr>
+          {{/if}}
+        </table>
       </div>
-      <div class="quote-box" style="margin-top:0;font-size:14px;line-height:1.6;">
-        {{ev.evidenceText}}
+
+      {{if ev.summary || ev.notes}}
+      <div class="section last">
+        <div class="sec-head">
+          <span class="sec-title">摘要与备注</span>
+        </div>
+        {{if ev.summary}}<div style="font-size:13px;color:var(--ink);font-weight:600;margin-bottom:5px;">{{ev.summary}}</div>{{/if}}
+        {{if ev.notes}}<div style="font-size:12.5px;color:var(--ink-2);line-height:1.6;">{{ev.notes}}</div>{{/if}}
       </div>
-    </div>
-    {{/if}}
+      {{/if}}
 
-    {{if ev.notes}}
-    <div class="card">
-      <div class="section-title"><span>核验与备注说明</span></div>
-      <div style="font-size:13px;color:#334840;line-height:1.6;">{{ev.notes}}</div>
-    </div>
-    {{/if}}
-
-    <div class="footer">
-      <span>返回列表：<strong>#codex历史</strong> · 查看总览：<strong>#codex状态</strong></span>
-      <span>codexreset.dev Open API</span>
+      <div class="doc-footer">
+        <span>返回列表：<strong>#codex历史</strong> · 综合状态：<strong>#codex状态</strong></span>
+        <span class="mono">{{generatedAt}}</span>
+      </div>
     </div>
   </div>
 </body>

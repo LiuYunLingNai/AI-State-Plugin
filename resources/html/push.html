@@ -1,50 +1,45 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="{{theme || 'clarity'}}">
 <head>
   <meta charset="UTF-8" />
   <link rel="stylesheet" href="{{cssHref}}" />
 </head>
 <body>
-  <div id="container">
-    <div class="header">
-      <div class="brand">
-        <div class="brand-mark">CR</div>
+  <div id="container" style="zoom: {{renderScale || 1.4}};">
+    <div class="page">
+      <div class="doc-header">
         <div>
-          <div class="brand-title">Codex Reset 自动监控播报</div>
-          <div class="brand-sub">检测到新的额度重置或官方服务状态变动</div>
+          <div class="doc-title">Codex Reset 变动提醒</div>
+          <div class="doc-sub">当前状态：{{statusMeta.short}} · 官方服务：{{serviceMeta.label}}</div>
+        </div>
+        <div class="doc-meta">
+          <div>检查时间 <strong class="mono">{{checkedAt}}</strong></div>
         </div>
       </div>
-      <div class="header-meta">
-        <div>检查时间：<span class="mono">{{checkedAt}}</span></div>
-        <div>当前状态：{{statusMeta.short}}</div>
-      </div>
-    </div>
 
-    {{each notifications item}}
-    <div class="card hero-card tone-{{item.tone}}">
-      <div class="hero-top">
-        <div>
-          <span class="badge tone-{{item.tone}}"><span class="dot"></span>{{item.badge}}</span>
-          <div class="hero-title" style="font-size:19px;">{{item.headline}}</div>
+      <div class="section last" style="padding-top:6px;">
+        {{each notifications item}}
+        <div class="dispatch-item">
+          <div class="dispatch-head">
+            <span class="tag tone-{{item.tone}}">{{item.badge}}</span>
+            {{if item.eventId}}<span class="meta-line mono" style="margin-top:0;">{{item.eventId}}</span>{{/if}}
+          </div>
+          <div class="dispatch-title">{{item.headline}}</div>
+          {{if item.detail}}<div class="meta-line" style="font-size:13px;color:var(--ink-2);margin-top:5px;">{{item.detail}}</div>{{/if}}
+          {{if item.evidence}}
+            <div class="citation" style="margin-top:10px;">{{item.evidence}}</div>
+          {{/if}}
+          {{if item.sourceUrl}}
+            <div class="url-text mono" style="margin-top:8px;">{{item.sourceUrl}}</div>
+          {{/if}}
         </div>
-        {{if item.eventId}}<span class="badge tone-slate mono">{{item.eventId}}</span>{{/if}}
+        {{/each}}
       </div>
-      {{if item.detail}}<div class="hero-desc">{{item.detail}}</div>{{/if}}
-      {{if item.evidence}}
-        <div class="quote-box">
-          <div class="quote-label">原始公告摘录</div>
-          {{item.evidence}}
-        </div>
-      {{/if}}
-      {{if item.sourceUrl}}
-        <div class="url-text mono" style="margin-top:8px;">来源：{{item.sourceUrl}}</div>
-      {{/if}}
-    </div>
-    {{/each}}
 
-    <div class="footer">
-      <span>官方服务：<strong>{{serviceMeta.label}}</strong> · 发送 <strong>#codex状态</strong> 查看完整总览</span>
-      <span>发送 #codex关闭推送 可退订本群播报</span>
+      <div class="doc-footer">
+        <span>发送 <strong>#codex状态</strong> 查看详情</span>
+        <span>发送 <strong>#codex关闭推送</strong> 退订本群播报</span>
+      </div>
     </div>
   </div>
 </body>

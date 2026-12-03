@@ -291,11 +291,11 @@ export function calculateBudget({ remainingPct, remainingHours, dailyUsagePct = 
     result.advice = `建议将每天消耗控制在 ${result.sustainablePerDay}% 以内，可平稳撑到周额度恢复。`
   }
 
-  // 生成 SVG 曲线坐标（图表坐标系：x: 44..556, y: 16..156，对应 100%..0%）
-  const x0 = 44
-  const xMax = 556
-  const yTop = 16
-  const yBot = 156
+  // 生成 SVG 曲线坐标（满宽 viewBox: 760x192，x: 48..736, y: 18..158，对应 100%..0%）
+  const x0 = 48
+  const xMax = 736
+  const yTop = 18
+  const yBot = 158
   const toY = pct => Number((yBot - (Math.max(0, Math.min(100, pct)) / 100) * (yBot - yTop)).toFixed(1))
   const startY = toY(remPct)
 
@@ -318,7 +318,12 @@ export function calculateBudget({ remainingPct, remainingHours, dailyUsagePct = 
     yBot,
     startY,
     recommendedLine: `${x0},${startY} ${xMax},${yBot}`,
+    recommendedArea: `M ${x0} ${startY} L ${xMax} ${yBot} L ${x0} ${yBot} Z`,
     actualLine: result.dailyUsagePct !== null ? `${x0},${startY} ${actualEndX},${actualEndY}` : null,
+    actualArea:
+      result.dailyUsagePct !== null
+        ? `M ${x0} ${startY} L ${actualEndX} ${actualEndY} L ${actualEndX} ${yBot} L ${x0} ${yBot} Z`
+        : null,
     actualEndX,
     actualEndY,
     midDayLabel: `${(remDays / 2).toFixed(1)} 天后`,
@@ -328,14 +333,18 @@ export function calculateBudget({ remainingPct, remainingHours, dailyUsagePct = 
 }
 
 export function buildQuotaReport(record, { dailyUsagePct = null, now = new Date() } = {}) {
+  const ringCirc = 263.89 // 2 * PI * 42
   const buildSlot = slot => {
     if (!slot) return null
     const resetMs = slot.resetAt ? Date.parse(slot.resetAt) : NaN
     const diffMs = Number.isNaN(resetMs) ? null : resetMs - now.getTime()
     const remainingPct = slot.remainingPct != null ? Number(slot.remainingPct) : null
+    const clampedPct = remainingPct != null ? Math.max(0, Math.min(100, remainingPct)) : 0
     return {
       remainingPct,
       usedPct: remainingPct != null ? Number((100 - remainingPct).toFixed(1)) : null,
+      ringCirc,
+      ringOffset: Number((ringCirc * (1 - clampedPct / 100)).toFixed(2)),
       resetAt: slot.resetAt || null,
       expired: diffMs != null && diffMs <= 0,
       diffMs,
