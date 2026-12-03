@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="stylesheet" href="{{cssHref}}" />
+</head>
+<body>
+  <div id="container">
+    <div class="header">
+      <div class="brand">
+        <div class="brand-mark">CR</div>
+        <div>
+          <div class="brand-title">待核验公开线索（Signals）</div>
+          <div class="brand-sub">来自社区 / GitHub 的额度相关动态 · 尚未经第一方确认</div>
+        </div>
+      </div>
+      <div class="header-meta">
+        <div>显示最新 <span class="mono">{{signals.length}} / {{total}}</span> 条</div>
+        <div>渲染于 <span class="mono">{{renderedAt}}</span></div>
+      </div>
+    </div>
+
+    <div class="card hero-card tone-amber" style="padding:12px 18px;">
+      <div style="font-size:13px;color:#78350f;">
+        <strong>说明：</strong>以下内容仅为公开问题列表与社区反馈线索，不等同于官方已确认重置，请以 <span class="mono">#codex状态</span> 为准。
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">
+        <span>最近线索列表</span>
+        <span class="section-hint">可用 #codex线索 12 调整展示数量</span>
+      </div>
+      {{if signals.length}}
+        {{each signals item}}
+          <div class="list-row">
+            <div class="row-idx mono">{{item.index}}</div>
+            <div class="row-main">
+              <div class="row-title-line">
+                <span class="badge tone-amber">{{item.kind}}</span>
+                <span class="row-title">{{item.title}}</span>
+              </div>
+              <div class="row-meta">{{item.summary}}</div>
+              {{if item.url}}<div class="url-text mono" style="margin-top:3px;">{{item.url}}</div>{{/if}}
+            </div>
+            <div class="row-time">
+              <div class="mono">{{item.detectedAt}}</div>
+              {{if item.detectedRel}}<div class="row-time-sub">{{item.detectedRel}}</div>{{/if}}
+            </div>
+          </div>
+        {{/each}}
+      {{else}}
+        <div class="kv-sub">当前暂无待核验线索。</div>
+      {{/if}}
+    </div>
+
+    <div class="footer">
+      <span>查看已核验与历史：<strong>#codex历史</strong> · 综合状态：<strong>#codex状态</strong></span>
+      <span>codexreset.dev Open API</span>
+    </div>
+  </div>
+</body>
+</html>

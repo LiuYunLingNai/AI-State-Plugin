@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="stylesheet" href="{{cssHref}}" />
+</head>
+<body>
+  <div id="container">
+    <div class="header">
+      <div class="brand">
+        <div class="brand-mark">CR</div>
+        <div>
+          <div class="brand-title">Codex Reset 综合总览</div>
+          <div class="brand-sub">OpenAI Codex 额度重置状态 · 官方服务 · 概率预测</div>
+        </div>
+      </div>
+      <div class="header-meta">
+        <div>最近检查：<span class="mono">{{lastChecked}}</span></div>
+        <div>{{if lastCheckedRel}}{{lastCheckedRel}} · {{/if}}{{if fromCache}}缓存命中{{else}}实时拉取{{/if}}（{{timezone}}）</div>
+      </div>
+    </div>
+
+    <div class="card hero-card tone-{{statusMeta.tone}}">
+      <div class="hero-top">
+        <div>
+          <span class="badge tone-{{statusMeta.tone}}"><span class="dot"></span>{{statusCode}}</span>
+          <div class="hero-title">{{statusMeta.label}}</div>
+        </div>
+        <span class="badge tone-{{serviceMeta.tone}}"><span class="dot"></span>官方服务：{{serviceMeta.label}}</span>
+      </div>
+      <div class="hero-desc">{{statusMeta.desc}}</div>
+      <div class="kv-sub" style="margin-top:8px;">
+        上游服务原文：<span class="mono">{{serviceMeta.rawLabel}}</span>（更新：{{serviceUpdatedAt}}） · 历史存档同步：<span class="mono">{{archiveSyncedAt}}</span>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="section-title">
+          <span>最近全局重置</span>
+          {{if globalEv}}<span class="badge tone-{{globalEv.statusTone}}">{{globalEv.statusLabel}}</span>{{/if}}
+        </div>
+        {{if globalEv}}
+          <div class="kv-value mono">{{globalEv.timeText}}</div>
+          <div class="kv-sub">{{globalEv.timeRelative}}{{if globalEv.timeRelative}} · {{/if}}{{globalEv.timeBasis}} · ID: <span class="mono">{{globalEv.id}}</span></div>
+          {{if globalEv.sourceAuthor}}<div class="kv-sub">来源：{{globalEv.sourceAuthor}}</div>{{/if}}
+          {{if globalEv.evidenceText}}
+            <div class="quote-box">
+              <div class="quote-label">原始公告摘录</div>
+              {{globalEv.evidenceText}}
+            </div>
+          {{/if}}
+        {{else}}
+          <div class="kv-sub">当前未收录全局重置记录。</div>
+        {{/if}}
+      </div>
+
+      <div class="card">
+        <div class="section-title">
+          <span>最近备用重置（Banked）</span>
+          {{if bankedEv}}<span class="badge tone-{{bankedEv.statusTone}}">{{bankedEv.statusLabel}}</span>{{/if}}
+        </div>
+        {{if bankedEv}}
+          <div class="kv-value mono">{{bankedEv.timeText}}</div>
+          <div class="kv-sub">{{bankedEv.timeRelative}}{{if bankedEv.timeRelative}} · {{/if}}{{bankedEv.timeBasis}} · ID: <span class="mono">{{bankedEv.id}}</span></div>
+          {{if bankedEv.sourceAuthor}}<div class="kv-sub">来源：{{bankedEv.sourceAuthor}}</div>{{/if}}
+          {{if bankedEv.evidenceText}}
+            <div class="quote-box">
+              <div class="quote-label">原始公告摘录</div>
+              {{bankedEv.evidenceText}}
+            </div>
+          {{/if}}
+        {{else}}
+          <div class="kv-sub">当前未收录备用重置记录。</div>
+        {{/if}}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">
+        <span>未来重置概率预测</span>
+        <span class="section-hint">{{forecast.confidenceLabel}} · 样本 {{forecast.sampleSize}} · {{forecast.modelVersion}}</span>
+      </div>
+      <div class="grid-2" style="margin-bottom:8px;">
+        <div class="prob-box">
+          <div class="kv-label">未来 24 小时重置概率</div>
+          {{if forecast.p24.available}}
+            <div class="prob-num">{{forecast.p24.text}}</div>
+            <div class="bar-track"><div class="bar-fill" style="width: {{forecast.p24.pct}}%;"></div></div>
+          {{else}}
+            <div class="prob-num muted">{{forecast.p24.text}}（null ≠ 0%）</div>
+          {{/if}}
+        </div>
+        <div class="prob-box">
+          <div class="kv-label">未来 48 小时重置概率</div>
+          {{if forecast.p48.available}}
+            <div class="prob-num">{{forecast.p48.text}}</div>
+            <div class="bar-track"><div class="bar-fill" style="width: {{forecast.p48.pct}}%;"></div></div>
+          {{else}}
+            <div class="prob-num muted">{{forecast.p48.text}}（null ≠ 0%）</div>
+          {{/if}}
+        </div>
+      </div>
+      {{if forecast.explanation.length}}
+        <ul class="bullet-list">
+          {{each forecast.explanation item}}
+            <li>{{item}}</li>
+          {{/each}}
+        </ul>
+      {{/if}}
+    </div>
+
+    {{if sources.length}}
+    <div class="card">
+      <div class="section-title">
+        <span>数据来源监控状态</span>
+        <span class="section-hint">已收录 {{totalEvents}} 条历史记录</span>
+      </div>
+      <div class="grid-2" style="margin-bottom:0;">
+        {{each sources s}}
+          <div class="source-item">
+            <div class="source-head">
+              <span class="source-name">{{s.name}}</span>
+              <span class="badge tone-{{s.tone}}"><span class="dot"></span>{{s.statusText}}</span>
+            </div>
+            <div class="source-detail">{{s.detail}}</div>
+          </div>
+        {{/each}}
+      </div>
+    </div>
+    {{/if}}
+
+    <div class="footer">
+      <span>数据源：<strong>codexreset.dev</strong>（独立社区工具，与 OpenAI 无隶属关系）</span>
+      <span>更多指令：#codex历史 · #codex预测 · #codex线索 · #codex帮助</span>
+    </div>
+  </div>
+</body>
+</html>

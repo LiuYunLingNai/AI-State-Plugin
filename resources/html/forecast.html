@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="stylesheet" href="{{cssHref}}" />
+</head>
+<body>
+  <div id="container">
+    <div class="header">
+      <div class="brand">
+        <div class="brand-mark">CR</div>
+        <div>
+          <div class="brand-title">Codex 重置概率预测与准确度</div>
+          <div class="brand-sub">模型版本：{{modelVersion}} · 样本量：{{sampleSize}}</div>
+        </div>
+      </div>
+      <div class="header-meta">
+        <div>渲染于 <span class="mono">{{renderedAt}}</span></div>
+        <div>{{if fromCache}}缓存命中{{else}}实时拉取{{/if}}</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="kv-label">未来 24 小时重置概率</div>
+        {{if p24.available}}
+          <div class="prob-num">{{p24.text}}</div>
+          <div class="bar-track"><div class="bar-fill" style="width: {{p24.pct}}%;"></div></div>
+        {{else}}
+          <div class="prob-num muted">{{p24.text}}</div>
+          <div class="kv-sub">API 返回 null，代表暂无可靠概率，不等同于 0%。</div>
+        {{/if}}
+      </div>
+
+      <div class="card">
+        <div class="kv-label">未来 48 小时重置概率</div>
+        {{if p48.available}}
+          <div class="prob-num">{{p48.text}}</div>
+          <div class="bar-track"><div class="bar-fill" style="width: {{p48.pct}}%;"></div></div>
+        {{else}}
+          <div class="prob-num muted">{{p48.text}}</div>
+          <div class="kv-sub">API 返回 null，代表暂无可靠概率，不等同于 0%。</div>
+        {{/if}}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">
+        <span>模型置信度与说明</span>
+        <span class="badge tone-{{if confidence === 'high'}}emerald{{else if confidence === 'medium'}}blue{{else if confidence === 'low'}}amber{{else}}slate{{/if}}">{{confidenceLabel}}</span>
+      </div>
+      <div class="kv-sub" style="margin-bottom:10px;">
+        预测生成时间：<span class="mono">{{generatedAtApi}}</span> · 可用样本量：<span class="mono">{{sampleSize}}</span>
+      </div>
+      {{if explanation.length}}
+        <ul class="bullet-list">
+          {{each explanation item}}
+            <li>{{item}}</li>
+          {{/each}}
+        </ul>
+      {{/if}}
+    </div>
+
+    {{if accuracy}}
+    <div class="card">
+      <div class="section-title">
+        <span>近 {{accuracy.windowDays}} 天预测回测准确度（Brier 分数）</span>
+        <span class="section-hint">越接近 0 表示校准准确度越高</span>
+      </div>
+      <div class="grid-2" style="margin-bottom:0;">
+        <div class="prob-box">
+          <div class="kv-label">24 小时窗口</div>
+          <div class="kv-value mono" style="margin-top:4px;">Brier：{{accuracy.brier24}}</div>
+          <div class="kv-sub">可评估样本数：{{accuracy.samples24}}</div>
+        </div>
+        <div class="prob-box">
+          <div class="kv-label">48 小时窗口</div>
+          <div class="kv-value mono" style="margin-top:4px;">Brier：{{accuracy.brier48}}</div>
+          <div class="kv-sub">可评估样本数：{{accuracy.samples48}}</div>
+        </div>
+      </div>
+    </div>
+    {{/if}}
+
+    <div class="footer">
+      <span>查看待核验线索：<strong>#codex线索</strong> · 查看综合状态：<strong>#codex状态</strong></span>
+      <span>codexreset.dev Open API</span>
+    </div>
+  </div>
+</body>
+</html>

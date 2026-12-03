@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="stylesheet" href="{{cssHref}}" />
+</head>
+<body>
+  <div id="container">
+    <div class="header">
+      <div class="brand">
+        <div class="brand-mark">CR</div>
+        <div>
+          <div class="brand-title">Codex Reset 插件指令帮助</div>
+          <div class="brand-sub">开放 API 查询 · 自动群推送 · 本地 /status 额度倒计时与预算计算</div>
+        </div>
+      </div>
+      <div class="header-meta">
+        <div>接口语言：<span class="mono">{{lang}}</span> · 缓存 <span class="mono">{{cacheSeconds}}s</span></div>
+        <div>轮询：<span class="mono">{{cron}}</span></div>
+      </div>
+    </div>
+
+    {{each groups g}}
+    <div class="card help-group">
+      <div class="section-title">
+        <span>{{g.title}}</span>
+        <span class="badge tone-emerald">{{g.badge}}</span>
+      </div>
+      {{each g.items item}}
+        <div class="help-item">
+          <div>
+            <div class="help-cmd mono">{{item.cmd}}</div>
+            <div class="help-alias">别名：{{item.alias}}</div>
+          </div>
+          <div class="help-desc">{{item.desc}}</div>
+        </div>
+      {{/each}}
+    </div>
+    {{/each}}
+
+    <div class="footer">
+      <span>数据源：<strong>codexreset.dev/zh/api/</strong> · 支持 <strong>锅巴面板</strong> 可视化修改全部配置</span>
+      <span>渲染于 {{renderedAt}}</span>
+    </div>
+  </div>
+</body>
+</html>

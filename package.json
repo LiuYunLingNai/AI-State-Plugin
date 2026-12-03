@@ -1,0 +1,13 @@
+{
+  "name": "codex-reset-plugin",
+  "version": "1.0.0",
+  "description": "Yunzai-Bot plugin for Codex Reset Open API: status, reset history, event evidence, forecast, signals, auto push & personal /status quota tracker.",
+  "author": "LiuYunLingNai",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/LiuYunLingNai/codex-reset-plugin.git"
+  },
+  "type": "module",
+  "main": "index.js",
+  "license": "MIT"
+}

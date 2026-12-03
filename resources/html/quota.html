@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="stylesheet" href="{{cssHref}}" />
+</head>
+<body>
+  <div id="container">
+    <div class="header">
+      <div class="brand">
+        <div class="brand-mark">CR</div>
+        <div>
+          <div class="brand-title">{{title}}</div>
+          <div class="brand-sub">用户：{{userName}} · 仅本机保存，不上传任何服务器</div>
+        </div>
+      </div>
+      <div class="header-meta">
+        <div>记录保存：<span class="mono">{{savedAtText}}</span></div>
+        <div>当前计算：<span class="mono">{{renderedAt}}</span></div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="section-title">
+          <span>5 小时短期额度</span>
+          {{if fiveHour}}
+            <span class="badge tone-{{if fiveHour.expired}}emerald{{else if fiveHour.remainingPct !== null && fiveHour.remainingPct <= 20}}red{{else}}blue{{/if}}">
+              {{if fiveHour.expired}}已恢复{{else}}追踪中{{/if}}
+            </span>
+          {{/if}}
+        </div>
+        {{if fiveHour}}
+          <div class="kv-label">剩余额度</div>
+          <div class="prob-num" style="margin:2px 0 8px;">{{if fiveHour.remainingPct !== null}}{{fiveHour.remainingPct}}%{{else}}未知{{/if}}</div>
+          {{if fiveHour.remainingPct !== null}}
+            <div class="bar-track" style="margin-bottom:10px;">
+              <div class="bar-fill {{if fiveHour.remainingPct <= 20}}tone-red{{else if fiveHour.remainingPct <= 45}}tone-amber{{else}}tone-blue{{/if}}" style="width: {{fiveHour.remainingPct}}%;"></div>
+            </div>
+          {{/if}}
+          <div class="kv-label">距离恢复倒计时</div>
+          <div class="kv-value mono">{{fiveHour.countdownText}}</div>
+          <div class="kv-sub">预计恢复：<span class="mono">{{fiveHour.resetAtText}}</span></div>
+        {{else}}
+          <div class="kv-sub">尚未录入 5 小时额度。粘贴 Codex CLI 的 <span class="mono">/status</span> 输出即可自动解析。</div>
+        {{/if}}
+      </div>
+
+      <div class="card">
+        <div class="section-title">
+          <span>每周额度（Weekly）</span>
+          {{if weekly}}
+            <span class="badge tone-{{if weekly.expired}}emerald{{else if weekly.remainingPct !== null && weekly.remainingPct <= 20}}red{{else}}emerald{{/if}}">
+              {{if weekly.expired}}已恢复{{else}}追踪中{{/if}}
+            </span>
+          {{/if}}
+        </div>
+        {{if weekly}}
+          <div class="kv-label">剩余额度</div>
+          <div class="prob-num" style="margin:2px 0 8px;">{{if weekly.remainingPct !== null}}{{weekly.remainingPct}}%{{else}}未知{{/if}}</div>
+          {{if weekly.remainingPct !== null}}
+            <div class="bar-track" style="margin-bottom:10px;">
+              <div class="bar-fill {{if weekly.remainingPct <= 20}}tone-red{{else if weekly.remainingPct <= 45}}tone-amber{{/if}}" style="width: {{weekly.remainingPct}}%;"></div>
+            </div>
+          {{/if}}
+          <div class="kv-label">距离恢复倒计时</div>
+          <div class="kv-value mono">{{weekly.countdownText}}</div>
+          <div class="kv-sub">预计恢复：<span class="mono">{{weekly.resetAtText}}</span>{{if weekly.inferredDate}}（日期已自动推算）{{/if}}</div>
+        {{else}}
+          <div class="kv-sub">尚未录入每周额度。示例：<span class="mono">#codex额度 周 42% 3天14小时</span></div>
+        {{/if}}
+      </div>
+    </div>
+
+    {{if budget}}
+    <div class="card hero-card tone-{{if budget.willRunOut}}amber{{else}}emerald{{/if}}">
+      <div class="section-title">
+        <span>每日可持续用量估算</span>
+        <span class="badge tone-{{if budget.willRunOut}}amber{{else}}emerald{{/if}}">
+          {{if budget.willRunOut}}预计提前耗尽{{else}}可持续至恢复{{/if}}
+        </span>
+      </div>
+
+      <div class="grid-4" style="margin-bottom:10px;">
+        <div class="detail-cell">
+          <div class="kv-label">建议每日预算</div>
+          <div class="kv-value mono" style="color:#166544;">{{budget.sustainablePerDay}}% / 天</div>
+        </div>
+        <div class="detail-cell">
+          <div class="kv-label">当前每日消耗</div>
+          <div class="kv-value mono">{{if budget.dailyUsagePct !== null}}{{budget.dailyUsagePct}}% / 天{{else}}未填写{{/if}}</div>
+        </div>
+        <div class="detail-cell">
+          <div class="kv-label">预计用尽时间</div>
+          <div class="kv-value mono" style="font-size:14px;">{{budget.runoutText || '—'}}</div>
+        </div>
+        <div class="detail-cell">
+          <div class="kv-label">预计断档等待</div>
+          <div class="kv-value mono" style="font-size:14px;{{if budget.willRunOut}}color:#b91c1c;{{/if}}">{{budget.waitText}}</div>
+        </div>
+      </div>
+
+      <div class="quote-box" style="margin-top:0;">
+        <strong>建议：</strong>{{budget.advice}}
+      </div>
+
+      {{if budget.chart}}
+      <div class="chart-wrap">
+        <div class="chart-legend">
+          <span><span class="legend-dot" style="background:#217451;"></span>建议匀速预算（{{budget.sustainablePerDay}}%/天）</span>
+          {{if budget.chart.actualLine}}
+            <span><span class="legend-dot" style="background:{{if budget.willRunOut}}#dc2626{{else}}#2563eb{{/if}};"></span>当前每日消耗（{{budget.dailyUsagePct}}%/天）</span>
+          {{/if}}
+        </div>
+        <svg viewBox="0 0 580 184" width="100%" height="184" xmlns="http://www.w3.org/2000/svg">
+          <line x1="44" y1="16" x2="556" y2="16" stroke="#e2ebe6" stroke-width="1" />
+          <line x1="44" y1="51" x2="556" y2="51" stroke="#e2ebe6" stroke-width="1" stroke-dasharray="4 4" />
+          <line x1="44" y1="86" x2="556" y2="86" stroke="#e2ebe6" stroke-width="1" stroke-dasharray="4 4" />
+          <line x1="44" y1="121" x2="556" y2="121" stroke="#e2ebe6" stroke-width="1" stroke-dasharray="4 4" />
+          <line x1="44" y1="156" x2="556" y2="156" stroke="#b9c9c1" stroke-width="1.5" />
+
+          <text x="36" y="20" text-anchor="end" font-size="11" fill="#647870">100%</text>
+          <text x="36" y="55" text-anchor="end" font-size="11" fill="#647870">75%</text>
+          <text x="36" y="90" text-anchor="end" font-size="11" fill="#647870">50%</text>
+          <text x="36" y="125" text-anchor="end" font-size="11" fill="#647870">25%</text>
+          <text x="36" y="160" text-anchor="end" font-size="11" fill="#647870">0%</text>
+
+          <polyline points="{{budget.chart.recommendedLine}}" fill="none" stroke="#217451" stroke-width="2.5" stroke-dasharray="6 4" />
+          {{if budget.chart.actualLine}}
+            <polyline points="{{budget.chart.actualLine}}" fill="none" stroke="{{if budget.willRunOut}}#dc2626{{else}}#2563eb{{/if}}" stroke-width="3" />
+            <circle cx="{{budget.chart.actualEndX}}" cy="{{budget.chart.actualEndY}}" r="4.5" fill="{{if budget.willRunOut}}#dc2626{{else}}#2563eb{{/if}}" />
+          {{/if}}
+          <circle cx="44" cy="{{budget.chart.startY}}" r="4.5" fill="#217451" />
+
+          <text x="44" y="175" text-anchor="start" font-size="11" fill="#546961">现在 ({{budget.remainingPct}}%)</text>
+          <text x="300" y="175" text-anchor="middle" font-size="11" fill="#546961">{{budget.chart.midDayLabel}}</text>
+          <text x="556" y="175" text-anchor="end" font-size="11" fill="#546961">恢复时 ({{budget.remainingDays}} 天后)</text>
+        </svg>
+      </div>
+      {{/if}}
+    </div>
+    {{/if}}
+
+    <div class="footer">
+      <span>更新消耗测算：<strong>#codex计算 17.5</strong> · 清除本地记录：<strong>#codex清除额度</strong></span>
+      <span>Codex Reset 本地额度助手</span>
+    </div>
+  </div>
+</body>
+</html>

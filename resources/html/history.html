@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="stylesheet" href="{{cssHref}}" />
+</head>
+<body>
+  <div id="container">
+    <div class="header">
+      <div class="brand">
+        <div class="brand-mark">CR</div>
+        <div>
+          <div class="brand-title">Codex 重置历史记录</div>
+          <div class="brand-sub">筛选：{{filterLabel}} · 覆盖范围：{{coverage}} · 第 {{page}} / {{totalPages}} 页</div>
+        </div>
+      </div>
+      <div class="header-meta">
+        <div>共收录 <span class="mono">{{totalCount}}</span> 条记录</div>
+        <div>渲染于 <span class="mono">{{generatedAt}}</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">
+        <span>历史时间线</span>
+        <span class="section-hint">发送 #codex详情 &lt;序号或ID&gt; 查看完整原始证据</span>
+      </div>
+
+      {{if events.length}}
+        {{each events ev}}
+          <div class="list-row">
+            <div class="row-idx mono">#{{ev.index}}</div>
+            <div class="row-main">
+              <div class="row-title-line">
+                <span class="badge tone-{{ev.typeTone}}">{{ev.typeShort}}</span>
+                <span class="badge tone-{{ev.statusTone}}">{{ev.statusLabel}}</span>
+                <span class="row-title">{{ev.title}}</span>
+              </div>
+              <div class="row-meta">
+                ID：<span class="mono">{{ev.id}}</span>
+                {{if ev.sourceAuthor}} · 来源：{{ev.sourceAuthor}}{{/if}}
+              </div>
+              {{if ev.evidenceText}}
+                <div class="row-evidence">{{ev.evidenceText}}</div>
+              {{/if}}
+            </div>
+            <div class="row-time">
+              <div class="mono">{{ev.timeText}}</div>
+              <div class="row-time-sub">{{ev.timeRelative || ev.timeBasis}}</div>
+            </div>
+          </div>
+        {{/each}}
+      {{else}}
+        <div class="kv-sub">当前筛选条件下暂无历史记录。</div>
+      {{/if}}
+    </div>
+
+    <div class="footer">
+      <span>翻页示例：<strong>#codex历史 {{if filterType === 'global_reset'}}全局 {{else if filterType === 'banked_reset'}}备用 {{/if}}{{if page < totalPages}}{{page + 1}}{{else}}1{{/if}}</strong> · 类型可选：全局 / 备用 / 全部</span>
+      <span>时区：{{timezone}} · codexreset.dev</span>
+    </div>
+  </div>
+</body>
+</html>

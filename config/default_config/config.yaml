@@ -1,0 +1,48 @@
+# Codex Reset 插件默认配置
+# 请勿直接修改 default_config/config.yaml，用户配置会自动生成到 config/config/config.yaml
+
+api:
+  # 开放 API 基础地址（末尾不要带斜杠）
+  baseUrl: https://codexreset.dev
+  # 响应语言：zh | en | ja | ko | de
+  lang: zh
+  # 请求超时（毫秒）
+  timeoutMs: 12000
+  # 本地缓存秒数（官方建议每分钟最多请求一次，最低 30 秒）
+  cacheSeconds: 60
+  # 可选 HTTP/HTTPS 代理地址，例如 http://127.0.0.1:7890（留空则直连）
+  proxy: ""
+
+display:
+  # 是否优先渲染图片卡片（失败时自动回退纯文字）
+  renderImage: true
+  # 图片格式：png | jpeg
+  imgType: png
+  # JPEG 图片质量（1-100，仅 imgType 为 jpeg 时生效）
+  quality: 92
+  # 展示用时区（如 Asia/Shanghai、UTC）
+  timezone: Asia/Shanghai
+  # 历史记录每页显示条数
+  historyPageSize: 8
+  # 线索列表默认显示条数
+  signalsLimit: 8
+  # 回复是否引用触发消息
+  replyQuote: false
+
+push:
+  # 是否启用定时轮询推送
+  enabled: true
+  # 轮询 Cron 表达式（默认每 15 分钟检查一次，与官方源频率一致）
+  cron: "2 */15 * * * *"
+  # 是否推送新的全局重置事件
+  notifyGlobalReset: true
+  # 是否推送新的备用重置事件
+  notifyBankedReset: true
+  # 是否推送官方服务状态变更（异常/恢复）
+  notifyServiceChange: true
+  # 是否在今日状态由记录/未知升级为已确认时推送
+  notifyConfirmedUpgrade: true
+  # 锅巴面板配置的额外推送群列表（与群内 #codex订阅 合并生效）
+  groups: []
+  # 是否同时私聊推送给机器人主人（留空数组则不私聊推送）
+  privateUsers: []
