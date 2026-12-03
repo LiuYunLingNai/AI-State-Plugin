@@ -17,9 +17,10 @@
         </div>
       </div>
 
-      <div class="section last" style="padding-top:6px;">
+      <div class="page-body">
+      <div class="section first last">
         {{each notifications item}}
-        <div class="dispatch-item">
+        <div class="dispatch-item tone-{{item.tone}}">
           <div class="dispatch-head">
             <span class="tag tone-{{item.tone}}">{{item.badge}}</span>
             {{if item.eventId}}<span class="meta-line mono" style="margin-top:0;">{{item.eventId}}</span>{{/if}}
@@ -34,6 +35,7 @@
           {{/if}}
         </div>
         {{/each}}
+      </div>
       </div>
 
       <div class="doc-footer">

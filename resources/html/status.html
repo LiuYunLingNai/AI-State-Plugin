@@ -18,7 +18,8 @@
         </div>
       </div>
 
-      <div class="verdict-row">
+      <div class="page-body">
+      <div class="verdict-row tone-{{statusMeta.tone}}">
         <div class="verdict-main">
           <div class="verdict-status">
             <span class="status-dot tone-{{statusMeta.tone}}"></span>
@@ -29,7 +30,7 @@
         </div>
         <div class="verdict-side">
           <div class="side-label">OpenAI 官方服务</div>
-          <div class="side-value">
+          <div class="side-value tone-{{serviceMeta.tone}}">
             <span class="status-dot tone-{{serviceMeta.tone}}"></span>
             <span>{{serviceMeta.label}}</span>
           </div>
@@ -37,9 +38,9 @@
         </div>
       </div>
 
-      <div class="section">
+      <div class="section first">
         <div class="split-2">
-          <div class="split-col">
+          <div class="split-col tint-emerald">
             <div class="col-head">
               <span class="col-label">最近全局重置</span>
               {{if globalEv}}<span class="tag tone-{{globalEv.statusTone}}">{{globalEv.statusLabel}}</span>{{/if}}
@@ -47,8 +48,9 @@
             {{if globalEv}}
               <div class="big-time mono">{{globalEv.timeText}}</div>
               <div class="meta-line">
-                {{if globalEv.timeRelative}}<strong>{{globalEv.timeRelative}}</strong> · {{/if}}{{globalEv.timeBasis}} · <span class="mono">{{globalEv.id}}</span>
+                {{if globalEv.timeRelative}}<strong>{{globalEv.timeRelative}}</strong> · {{/if}}{{globalEv.timeBasis}}
               </div>
+              <div class="meta-line mono">{{globalEv.id}}</div>
               {{if globalEv.sourceAuthor}}<div class="meta-line">来源：{{globalEv.sourceAuthor}}</div>{{/if}}
               <div class="spacer-10"></div>
               {{if globalEv.evidenceText}}
@@ -59,7 +61,7 @@
             {{/if}}
           </div>
 
-          <div class="split-col">
+          <div class="split-col tint-blue">
             <div class="col-head">
               <span class="col-label">最近备用重置</span>
               {{if bankedEv}}<span class="tag tone-{{bankedEv.statusTone}}">{{bankedEv.statusLabel}}</span>{{/if}}
@@ -153,6 +155,7 @@
         </table>
       </div>
       {{/if}}
+      </div>
 
       <div class="doc-footer">
         <span>codexreset.dev · 社区观测数据，非 OpenAI 官方</span>

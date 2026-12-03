@@ -1,6 +1,6 @@
 import plugin from '../../../lib/plugins/plugin.js'
 import config from '../model/config.js'
-import { pushStateStore, subscriptionStore } from '../model/store.js'
+import { pushStateStore } from '../model/store.js'
 import { getPushTargets, pollAndNotify } from '../model/notifier.js'
 import { formatTime } from '../model/formatter.js'
 import { PLUGIN_NAME } from '../model/paths.js'
@@ -60,7 +60,7 @@ export default class CodexSubscribe extends plugin {
 
   async enableGroupPush(e) {
     if (!e.isGroup) {
-      await e.reply('请在需要接收播报的群聊中发送 #codex订阅；私聊推送可在锅巴面板配置。')
+      await e.reply('请在需要接收播报的群聊中发送 #codex订阅；私聊推送可在配置文件或锅巴面板设置。')
       return true
     }
     if (!this.hasGroupAdminPermission(e)) {
@@ -68,11 +68,11 @@ export default class CodexSubscribe extends plugin {
       return true
     }
 
-    subscriptionStore.setGroup(e.group_id, {
-      enabled: true,
-      botId: e.self_id,
-      updatedBy: e.user_id,
-    })
+    const gid = String(e.group_id)
+    const currentGroups = config.get().push.groups || []
+    const nextGroups = currentGroups.includes(gid) ? currentGroups : [...currentGroups, gid]
+    const cfg = config.save({ push: { groups: nextGroups } })
+    pushStateStore.rememberGroupBot(gid, e.self_id)
 
     // 若尚未初始化基线，趁此静默建一次基线避免下次误推旧事件
     const state = pushStateStore.get()
@@ -80,9 +80,8 @@ export default class CodexSubscribe extends plugin {
       pollAndNotify({ force: false, manual: true }).catch(() => {})
     }
 
-    const cfg = config.get()
     await e.reply(
-      `已开启本群 Codex Reset 自动推送！\n轮询规则：${cfg.push.cron}\n检测到新全局重置、备用重置或官方服务异常时将自动播报。\n发送 #codex关闭推送 可随时关闭。`,
+      `已开启本群 Codex Reset 自动推送（已同步写入配置文件）！\n轮询规则：${cfg.push.cron}\n检测到新全局重置、备用重置或官方服务异常时将自动播报。\n发送 #codex关闭推送 可随时关闭。`,
       Boolean(cfg.display.replyQuote)
     )
     return true
@@ -98,12 +97,11 @@ export default class CodexSubscribe extends plugin {
       return true
     }
 
-    subscriptionStore.setGroup(e.group_id, {
-      enabled: false,
-      botId: e.self_id,
-      updatedBy: e.user_id,
-    })
-    await e.reply('已关闭本群 Codex Reset 自动推送。', Boolean(config.get().display.replyQuote))
+    const gid = String(e.group_id)
+    const currentGroups = config.get().push.groups || []
+    const nextGroups = currentGroups.filter(id => String(id) !== gid)
+    const cfg = config.save({ push: { groups: nextGroups } })
+    await e.reply('已关闭本群 Codex Reset 自动推送（已从配置文件移除）。', Boolean(cfg.display.replyQuote))
     return true
   }
 
@@ -118,8 +116,7 @@ export default class CodexSubscribe extends plugin {
       `已订阅群数：${targets.groups.length} 个`,
     ]
     if (e.isGroup) {
-      const inStatic = (cfg.push.groups || []).includes(String(e.group_id))
-      const enabled = subscriptionStore.isGroupEnabled(e.group_id) || inStatic
+      const enabled = (cfg.push.groups || []).includes(String(e.group_id))
       lines.push(`本群状态：${enabled ? '已订阅' : '未订阅'}`)
     }
     lines.push(

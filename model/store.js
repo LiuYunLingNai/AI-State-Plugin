@@ -30,11 +30,6 @@ function writeJson(filename, data) {
   return data
 }
 
-const DEFAULT_SUBSCRIPTIONS = {
-  /** @type {Record<string, { enabled: boolean, botId?: string, updatedAt: string, updatedBy?: string }>} */
-  groups: {},
-}
-
 const DEFAULT_PUSH_STATE = {
   initialized: false,
   lastPollAt: null,
@@ -45,6 +40,8 @@ const DEFAULT_PUSH_STATE = {
   lastServiceIndicator: null,
   lastServiceLabel: null,
   pushedEventIds: [],
+  /** @type {Record<string, string>} 仅记录多 Bot 场景下各群最近触发的 botId，用于优先选 Bot 发送 */
+  groupBots: {},
 }
 
 const DEFAULT_QUOTAS = {
@@ -52,39 +49,14 @@ const DEFAULT_QUOTAS = {
   users: {},
 }
 
-export const subscriptionStore = {
-  getAll() {
-    return readJson('subscriptions.json', DEFAULT_SUBSCRIPTIONS)
-  },
-
-  setGroup(groupId, { enabled, botId, updatedBy } = {}) {
-    const gid = String(groupId)
-    const data = this.getAll()
-    data.groups[gid] = {
-      enabled: Boolean(enabled),
-      botId: botId != null ? String(botId) : data.groups[gid]?.botId,
-      updatedAt: new Date().toISOString(),
-      updatedBy: updatedBy != null ? String(updatedBy) : undefined,
-    }
-    return writeJson('subscriptions.json', data).groups[gid]
-  },
-
-  isGroupEnabled(groupId) {
-    const data = this.getAll()
-    return Boolean(data.groups[String(groupId)]?.enabled)
-  },
-
-  getEnabledGroups() {
-    const data = this.getAll()
-    return Object.entries(data.groups)
-      .filter(([, meta]) => meta?.enabled)
-      .map(([groupId, meta]) => ({ groupId, botId: meta.botId }))
-  },
-}
-
 export const pushStateStore = {
   get() {
-    return { ...DEFAULT_PUSH_STATE, ...readJson('push_state.json', DEFAULT_PUSH_STATE) }
+    const raw = readJson('push_state.json', DEFAULT_PUSH_STATE)
+    return {
+      ...DEFAULT_PUSH_STATE,
+      ...raw,
+      groupBots: raw?.groupBots && typeof raw.groupBots === 'object' ? raw.groupBots : {},
+    }
   },
 
   save(nextState) {
@@ -94,6 +66,13 @@ export const pushStateStore = {
       merged.pushedEventIds = merged.pushedEventIds.slice(-200)
     }
     return writeJson('push_state.json', merged)
+  },
+
+  rememberGroupBot(groupId, botId) {
+    if (groupId == null || botId == null) return
+    const current = this.get()
+    current.groupBots[String(groupId)] = String(botId)
+    writeJson('push_state.json', current)
   },
 }
 

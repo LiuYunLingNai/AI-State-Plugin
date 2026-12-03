@@ -77,12 +77,12 @@ export function supportGuoba() {
         {
           field: 'display.theme',
           label: '卡片视觉主题',
-          bottomHelpMessage: 'clarity=纸白印刷风（默认）；obsidian=哑光炭黑风',
+          bottomHelpMessage: 'clarity=暖纸松绿杂志风（默认）；obsidian=深焙暖咖夜色风',
           component: 'Select',
           componentProps: {
             options: [
-              { label: 'Clarity 纸白印刷风（默认）', value: 'clarity' },
-              { label: 'Obsidian 哑光炭黑风', value: 'obsidian' },
+              { label: 'Clarity 暖纸松绿风（默认）', value: 'clarity' },
+              { label: 'Obsidian 深焙暖咖风', value: 'obsidian' },
             ],
           },
         },
@@ -172,8 +172,8 @@ export function supportGuoba() {
         },
         {
           field: 'push.groups',
-          label: '额外推送群列表',
-          bottomHelpMessage: '与群内发送 #codex订阅 开启的群合并生效',
+          label: '推送群列表',
+          bottomHelpMessage: '与群内 #codex订阅 / #codex关闭推送 双向同步，统一保存在 config.yaml',
           component: 'GSelectGroup',
         },
       ],

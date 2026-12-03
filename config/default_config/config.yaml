@@ -46,7 +46,7 @@ push:
   notifyServiceChange: true
   # 是否在今日状态由记录/未知升级为已确认时推送
   notifyConfirmedUpgrade: true
-  # 锅巴面板配置的额外推送群列表（与群内 #codex订阅 合并生效）
+  # 自动推送群列表（与群内 #codex订阅 / #codex关闭推送 双向同步）
   groups: []
   # 是否同时私聊推送给机器人主人（留空数组则不私聊推送）
   privateUsers: []

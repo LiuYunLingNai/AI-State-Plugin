@@ -1,6 +1,6 @@
 import config from './config.js'
 import { getStatus } from './api.js'
-import { pushStateStore, subscriptionStore } from './store.js'
+import { pushStateStore } from './store.js'
 import {
   buildPushText,
   formatTime,
@@ -150,18 +150,12 @@ export function detectPushNotifications(prevState, statusData, pushCfg = {}) {
 
 function getPushTargets() {
   const cfg = config.get()
-  const groupMap = new Map()
-
-  for (const item of subscriptionStore.getEnabledGroups()) {
-    groupMap.set(String(item.groupId), item.botId || null)
-  }
-  for (const gid of cfg.push.groups || []) {
-    const key = String(gid)
-    if (!groupMap.has(key)) groupMap.set(key, null)
-  }
-
-  const groups = [...groupMap.entries()].map(([groupId, botId]) => ({ groupId, botId }))
-  const privateUsers = (cfg.push.privateUsers || []).map(uid => String(uid))
+  const groupBots = pushStateStore.get().groupBots || {}
+  const groups = [...new Set((cfg.push.groups || []).map(gid => String(gid).trim()).filter(Boolean))].map(groupId => ({
+    groupId,
+    botId: groupBots[groupId] || null,
+  }))
+  const privateUsers = [...new Set((cfg.push.privateUsers || []).map(uid => String(uid).trim()).filter(Boolean))]
   return { groups, privateUsers }
 }
 

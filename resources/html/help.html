@@ -18,8 +18,9 @@
         </div>
       </div>
 
+      <div class="page-body">
       {{each groups g idx}}
-      <div class="section {{if idx === groups.length - 1}}last{{/if}}" style="padding:16px 0;">
+      <div class="section {{if idx === 0}}first {{/if}}{{if idx === groups.length - 1}}last{{/if}}">
         <div class="sec-head" style="margin-bottom:8px;">
           <span class="sec-title">{{g.title}}</span>
         </div>
@@ -36,6 +37,7 @@
         </table>
       </div>
       {{/each}}
+      </div>
 
       <div class="doc-footer">
         <span>数据源：<strong>codexreset.dev/zh/api/</strong></span>

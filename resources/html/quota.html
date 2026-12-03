@@ -18,20 +18,21 @@
         </div>
       </div>
 
-      <div class="section {{if !budget}}last{{/if}}">
+      <div class="page-body">
+      <div class="section first {{if !budget}}last{{/if}}">
         <div class="split-2 even">
-          <div class="split-col">
+          <div class="split-col tint-blue">
             <div class="col-head">
               <span class="col-label">5 小时额度</span>
               {{if fiveHour}}
-                <span class="tag tone-{{if fiveHour.expired}}emerald{{else if fiveHour.remainingPct !== null && fiveHour.remainingPct <= 20}}red{{else}}slate{{/if}}">
+                <span class="tag tone-{{if fiveHour.expired}}emerald{{else if fiveHour.remainingPct !== null && fiveHour.remainingPct <= 20}}red{{else}}blue{{/if}}">
                   {{if fiveHour.expired}}已恢复{{else}}倒计时中{{/if}}
                 </span>
               {{/if}}
             </div>
             {{if fiveHour}}
               <div class="meter-head">
-                <span class="meter-num mono" style="font-size:32px;">{{if fiveHour.remainingPct !== null}}{{fiveHour.remainingPct}}%{{else}}—{{/if}}</span>
+                <span class="meter-num mono" style="font-size:32px;color:var(--blue);">{{if fiveHour.remainingPct !== null}}{{fiveHour.remainingPct}}%{{else}}—{{/if}}</span>
                 <span class="meta-line">剩余</span>
               </div>
               <div class="meter-track" style="margin-bottom:14px;">
@@ -39,7 +40,7 @@
                   <div class="meter-fill {{if fiveHour.remainingPct <= 20}}tone-red{{else if fiveHour.remainingPct <= 45}}tone-amber{{else}}tone-blue{{/if}}" style="width: {{fiveHour.remainingPct}}%;"></div>
                 {{/if}}
               </div>
-              <div class="col-label">距离恢复</div>
+              <div class="col-label" style="color:var(--ink-3);">距离恢复</div>
               <div class="big-time mono" style="font-size:19px;margin-top:2px;">{{fiveHour.countdownText}}</div>
               <div class="meta-line">预计恢复：<span class="mono">{{fiveHour.resetAtText}}</span></div>
             {{else}}
@@ -47,18 +48,18 @@
             {{/if}}
           </div>
 
-          <div class="split-col">
+          <div class="split-col tint-emerald">
             <div class="col-head">
               <span class="col-label">每周额度</span>
               {{if weekly}}
-                <span class="tag tone-{{if weekly.expired}}emerald{{else if weekly.remainingPct !== null && weekly.remainingPct <= 20}}red{{else}}slate{{/if}}">
+                <span class="tag tone-{{if weekly.expired}}emerald{{else if weekly.remainingPct !== null && weekly.remainingPct <= 20}}red{{else if weekly.remainingPct !== null && weekly.remainingPct <= 45}}amber{{else}}emerald{{/if}}">
                   {{if weekly.expired}}已恢复{{else}}倒计时中{{/if}}
                 </span>
               {{/if}}
             </div>
             {{if weekly}}
               <div class="meter-head">
-                <span class="meter-num mono" style="font-size:32px;">{{if weekly.remainingPct !== null}}{{weekly.remainingPct}}%{{else}}—{{/if}}</span>
+                <span class="meter-num mono" style="font-size:32px;color:{{if weekly.remainingPct !== null && weekly.remainingPct <= 20}}var(--red){{else if weekly.remainingPct !== null && weekly.remainingPct <= 45}}var(--amber){{else}}var(--emerald){{/if}};">{{if weekly.remainingPct !== null}}{{weekly.remainingPct}}%{{else}}—{{/if}}</span>
                 <span class="meta-line">剩余</span>
               </div>
               <div class="meter-track" style="margin-bottom:14px;">
@@ -66,7 +67,7 @@
                   <div class="meter-fill {{if weekly.remainingPct <= 20}}tone-red{{else if weekly.remainingPct <= 45}}tone-amber{{else}}tone-emerald{{/if}}" style="width: {{weekly.remainingPct}}%;"></div>
                 {{/if}}
               </div>
-              <div class="col-label">距离恢复</div>
+              <div class="col-label" style="color:var(--ink-3);">距离恢复</div>
               <div class="big-time mono" style="font-size:19px;margin-top:2px;">{{weekly.countdownText}}</div>
               <div class="meta-line">预计恢复：<span class="mono">{{weekly.resetAtText}}</span>{{if weekly.inferredDate}}（日期已自动推算）{{/if}}</div>
             {{else}}
@@ -86,19 +87,19 @@
         </div>
 
         <div class="kpi-strip">
-          <div>
+          <div class="kpi-box good">
             <div class="kpi-cell-label">建议每日预算</div>
             <div class="kpi-cell-val good mono">{{budget.sustainablePerDay}}% / 天</div>
           </div>
-          <div>
+          <div class="kpi-box">
             <div class="kpi-cell-label">当前每日消耗</div>
             <div class="kpi-cell-val mono">{{if budget.dailyUsagePct !== null}}{{budget.dailyUsagePct}}% / 天{{else}}—{{/if}}</div>
           </div>
-          <div>
+          <div class="kpi-box">
             <div class="kpi-cell-label">预计用尽</div>
             <div class="kpi-cell-val mono" style="font-size:14.5px;padding-top:2px;">{{budget.runoutText || '—'}}</div>
           </div>
-          <div>
+          <div class="kpi-box {{if budget.willRunOut}}warn{{/if}}">
             <div class="kpi-cell-label">预计等待</div>
             <div class="kpi-cell-val mono {{if budget.willRunOut}}warn{{/if}}" style="font-size:14.5px;padding-top:2px;">{{budget.waitText}}</div>
           </div>
@@ -112,7 +113,7 @@
         <div class="chart-box">
           <div class="chart-legend">
             <div class="legend-group">
-              <span><span class="legend-line" style="border-top:2px dashed var(--emerald);"></span>建议用量（{{budget.sustainablePerDay}}%/天）</span>
+              <span><span class="legend-line" style="border-top:2.5px dashed var(--emerald);"></span>建议用量（{{budget.sustainablePerDay}}%/天）</span>
               {{if budget.chart.actualLine}}
                 <span><span class="legend-line" style="background:{{if budget.willRunOut}}var(--red){{else}}var(--blue){{/if}};"></span>当前消耗（{{budget.dailyUsagePct}}%/天）</span>
               {{/if}}
@@ -120,6 +121,16 @@
             <span>剩余额度曲线</span>
           </div>
           <svg viewBox="0 0 752 190" width="100%" height="190" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="recSoft" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#176646" stop-opacity="0.16" />
+                <stop offset="100%" stop-color="#176646" stop-opacity="0.01" />
+              </linearGradient>
+              <linearGradient id="actSoft" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="{{if budget.willRunOut}}#b52c22{{else}}#1e5086{{/if}}" stop-opacity="0.16" />
+                <stop offset="100%" stop-color="{{if budget.willRunOut}}#b52c22{{else}}#1e5086{{/if}}" stop-opacity="0.01" />
+              </linearGradient>
+            </defs>
             <line x1="48" y1="18" x2="736" y2="18" stroke="var(--border)" stroke-width="1" />
             <line x1="48" y1="53" x2="736" y2="53" stroke="var(--border)" stroke-width="1" stroke-dasharray="3 4" />
             <line x1="48" y1="88" x2="736" y2="88" stroke="var(--border)" stroke-width="1" stroke-dasharray="3 4" />
@@ -132,14 +143,16 @@
             <text x="40" y="127" text-anchor="end" font-size="11" fill="var(--ink-3)" class="mono">25%</text>
             <text x="40" y="162" text-anchor="end" font-size="11" fill="var(--ink-3)" class="mono">0%</text>
 
-            <polyline points="{{budget.chart.recommendedLine}}" fill="none" stroke="var(--emerald)" stroke-width="2" stroke-dasharray="6 4" />
+            <path d="{{budget.chart.recommendedArea}}" fill="url(#recSoft)" />
+            <polyline points="{{budget.chart.recommendedLine}}" fill="none" stroke="var(--emerald)" stroke-width="2.2" stroke-dasharray="6 4" />
 
             {{if budget.chart.actualLine}}
-              <polyline points="{{budget.chart.actualLine}}" fill="none" stroke="{{if budget.willRunOut}}var(--red){{else}}var(--blue){{/if}}" stroke-width="2.5" />
-              <circle cx="{{budget.chart.actualEndX}}" cy="{{budget.chart.actualEndY}}" r="4" fill="{{if budget.willRunOut}}var(--red){{else}}var(--blue){{/if}}" />
+              <path d="{{budget.chart.actualArea}}" fill="url(#actSoft)" />
+              <polyline points="{{budget.chart.actualLine}}" fill="none" stroke="{{if budget.willRunOut}}var(--red){{else}}var(--blue){{/if}}" stroke-width="2.6" />
+              <circle cx="{{budget.chart.actualEndX}}" cy="{{budget.chart.actualEndY}}" r="4.5" fill="{{if budget.willRunOut}}var(--red){{else}}var(--blue){{/if}}" />
             {{/if}}
 
-            <circle cx="48" cy="{{budget.chart.startY}}" r="4" fill="var(--ink)" />
+            <circle cx="48" cy="{{budget.chart.startY}}" r="4.5" fill="var(--emerald)" />
 
             <text x="48" y="179" text-anchor="start" font-size="11" fill="var(--ink-3)">现在 ({{budget.remainingPct}}%)</text>
             <text x="392" y="179" text-anchor="middle" font-size="11" fill="var(--ink-3)">{{budget.chart.midDayLabel}}</text>
@@ -149,6 +162,7 @@
         {{/if}}
       </div>
       {{/if}}
+      </div>
 
       <div class="doc-footer">
         <span>测算每日消耗：<strong>#codex计算 17.5</strong> · 清除记录：<strong>#codex清除额度</strong></span>

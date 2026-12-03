@@ -21,8 +21,9 @@
         </div>
       </div>
 
+      <div class="page-body">
       {{if ev.evidenceText}}
-      <div class="section">
+      <div class="section first">
         <div class="sec-head">
           <span class="sec-title">原始证据原文</span>
           <span class="sec-note mono">evidence_text</span>
@@ -31,7 +32,7 @@
       </div>
       {{/if}}
 
-      <div class="section {{if !ev.summary && !ev.notes}}last{{/if}}">
+      <div class="section {{if !ev.evidenceText}}first {{/if}}{{if !ev.summary && !ev.notes}}last{{/if}}">
         <div class="sec-head">
           <span class="sec-title">记录详情</span>
           <span class="sec-note">时间基准：{{ev.timeBasis}}（精度 {{ev.timePrecision}}）</span>
@@ -75,6 +76,7 @@
         {{if ev.notes}}<div style="font-size:12.5px;color:var(--ink-2);line-height:1.6;">{{ev.notes}}</div>{{/if}}
       </div>
       {{/if}}
+      </div>
 
       <div class="doc-footer">
         <span>返回列表：<strong>#codex历史</strong> · 综合状态：<strong>#codex状态</strong></span>
