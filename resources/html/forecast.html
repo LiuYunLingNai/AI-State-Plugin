@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="{{theme || 'clarity'}}">
+<html lang="zh-CN" data-theme="{{theme || 'sakura'}}">
 <head>
   <meta charset="UTF-8" />
   <link rel="stylesheet" href="{{cssHref}}" />
@@ -9,12 +9,24 @@
     <div class="page">
       <div class="doc-header">
         <div>
+          <div class="anime-only anime-pill camp-codex">✦ 白龙娘 · 重置预测与回测</div>
           <div class="doc-title">Codex 重置预测与回测</div>
           <div class="doc-sub">模型 <span class="mono">{{modelVersion}}</span> · 有效样本 {{sampleSize}} · {{confidenceLabel}}</div>
         </div>
-        <div class="doc-meta">
-          <div>{{if fromCache}}缓存{{else}}实时{{/if}} · <strong class="mono">{{renderedAt}}</strong></div>
-          <div>生成时间：<span class="mono">{{generatedAtApi}}</span></div>
+        <div class="header-right">
+          <div class="doc-meta">
+            <div>{{if fromCache}}缓存{{else}}实时{{/if}} · <strong class="mono">{{renderedAt}}</strong></div>
+            <div>生成时间：<span class="mono">{{generatedAtApi}}</span></div>
+          </div>
+          {{if assets && assets.codexChibi}}
+          <div class="anime-only mascot-group">
+            
+            <div class="mascot-stand camp-codex">
+              <div class="mascot-frame"><img src="{{assets.codexChibi}}" alt="白龙娘" /></div>
+              {{if assets.openaiLogo}}<span class="mascot-logo-badge"><img src="{{assets.openaiLogo}}" alt="" /></span>{{/if}}
+            </div>
+          </div>
+          {{/if}}
         </div>
       </div>
 

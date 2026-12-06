@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="{{theme || 'clarity'}}">
+<html lang="zh-CN" data-theme="{{theme || 'sakura'}}">
 <head>
   <meta charset="UTF-8" />
   <link rel="stylesheet" href="{{cssHref}}" />
@@ -9,12 +9,35 @@
     <div class="page">
       <div class="doc-header">
         <div>
+          <div class="anime-only anime-pill">✦ 星轨观测站 · 指令魔法书</div>
           <div class="doc-title">{{title || 'Codex Reset 插件指令'}}</div>
           <div class="doc-sub">{{subtitle || '中英文别名均不区分大小写 · 锅巴面板可改语言、代理、主题与推送'}}</div>
         </div>
-        <div class="doc-meta">
-          <div>语言 <strong class="mono">{{lang}}</strong> · 缓存 <strong class="mono">{{cacheSeconds}}s</strong></div>
-          <div>轮询 <span class="mono">{{cron}}</span></div>
+        <div class="header-right">
+          <div class="doc-meta">
+            <div>语言 <strong class="mono">{{lang}}</strong> · 缓存 <strong class="mono">{{cacheSeconds}}s</strong></div>
+            <div>轮询 <span class="mono">{{cron}}</span></div>
+          </div>
+          {{if assets && assets.codexChibi}}
+          <div class="anime-only mascot-trio">
+            <div class="mascot-stand compact camp-codex">
+              <div class="mascot-frame"><img src="{{assets.codexChibi}}" alt="白龙娘" /></div>
+              {{if assets.openaiLogo}}<span class="mascot-logo-badge"><img src="{{assets.openaiLogo}}" alt="" /></span>{{/if}}
+            </div>
+            {{if assets.geminiChibi}}
+            <div class="mascot-stand compact camp-gemini">
+              <div class="mascot-frame"><img src="{{assets.geminiChibi}}" alt="Gemini娘" /></div>
+              {{if assets.geminiLogo}}<span class="mascot-logo-badge"><img src="{{assets.geminiLogo}}" alt="" /></span>{{/if}}
+            </div>
+            {{/if}}
+            {{if assets.deepseekChibi}}
+            <div class="mascot-stand compact camp-deepseek">
+              <div class="mascot-frame"><img src="{{assets.deepseekChibi}}" alt="蓝色大肥鱼" /></div>
+              {{if assets.deepseekLogo}}<span class="mascot-logo-badge"><img src="{{assets.deepseekLogo}}" alt="" /></span>{{/if}}
+            </div>
+            {{/if}}
+          </div>
+          {{/if}}
         </div>
       </div>
 

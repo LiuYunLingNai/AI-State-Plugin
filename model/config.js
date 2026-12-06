@@ -5,6 +5,7 @@ import chokidar from 'chokidar'
 import { DEFAULT_CONFIG_FILE, USER_CONFIG_DIR, USER_CONFIG_FILE, PLUGIN_NAME } from './paths.js'
 
 const SUPPORTED_LANGS = new Set(['en', 'zh', 'ko', 'ja', 'de'])
+const SUPPORTED_THEMES = new Set(['sakura', 'starlight', 'clarity', 'obsidian'])
 
 function isPlainObject(val) {
   return val !== null && typeof val === 'object' && !Array.isArray(val)
@@ -34,7 +35,7 @@ function normalizeConfig(raw) {
 
   cfg.display = cfg.display || {}
   cfg.display.renderImage = cfg.display.renderImage !== false
-  cfg.display.theme = cfg.display.theme === 'obsidian' ? 'obsidian' : 'clarity'
+  cfg.display.theme = SUPPORTED_THEMES.has(cfg.display.theme) ? cfg.display.theme : 'sakura'
   const scaleNum = Number(cfg.display.renderScale)
   cfg.display.renderScale = Number.isFinite(scaleNum) ? Math.max(1, Math.min(2, scaleNum)) : 1.4
   cfg.display.imgType = cfg.display.imgType === 'jpeg' ? 'jpeg' : 'png'
@@ -200,5 +201,5 @@ export class ConfigManager {
 }
 
 const config = new ConfigManager()
-export { SUPPORTED_LANGS, normalizeConfig, deepMerge }
+export { SUPPORTED_LANGS, SUPPORTED_THEMES, normalizeConfig, deepMerge }
 export default config

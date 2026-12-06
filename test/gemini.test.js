@@ -627,7 +627,7 @@ test('配置向后兼容与 Codex/Gemini 订阅隔离 + 群权限/主人权限�
   recentHistoryContext.delete('group:777777')
 })
 
-test('Gemini 3 套卡片模板在 Clarity/Obsidian 双主题与长原帖下均可无错编译', () => {
+test('Gemini 3 套卡片模板在 Sakura/Starlight/Clarity/Obsidian 四主题与长原帖下均可无错编译', () => {
   const nowMs = Date.parse('2026-12-06T00:45:00Z')
   const longStatus = structuredClone(SAMPLE_STATUS)
   longStatus.last_reset.source.text = 'Long announcement paragraph. '.repeat(25)
@@ -674,10 +674,19 @@ test('Gemini 3 套卡片模板在 Clarity/Obsidian 双主题与长原帖下均�
     ],
   ]
 
-  for (const theme of ['clarity', 'obsidian']) {
+  const mockAssets = {
+    codexChibi: 'file:///codex-chibi.webp',
+    geminiChibi: 'file:///gemini-chibi.webp',
+    deepseekChibi: 'file:///deepseek-chibi.webp',
+    openaiLogo: 'file:///logo-openai.svg',
+    geminiLogo: 'file:///logo-gemini.svg',
+    deepseekLogo: 'file:///logo-deepseek.svg',
+  }
+
+  for (const theme of ['sakura', 'starlight', 'clarity', 'obsidian']) {
     for (const [name, data] of tplCases) {
       const src = fs.readFileSync(path.join(HTML_DIR, `${name}.html`), 'utf8')
-      const html = template.render(src, { cssHref: 'file:///common.css', theme, renderScale: 1.4, ...data })
+      const html = template.render(src, { cssHref: 'file:///common.css', assets: mockAssets, theme, renderScale: 1.4, ...data })
       assert.ok(html.includes('id="container"'), `${name} (${theme}) 缺少 #container`)
       assert.ok(html.includes(`data-theme="${theme}"`), `${name} 缺少主题标记`)
     }

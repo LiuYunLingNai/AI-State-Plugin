@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="{{theme || 'clarity'}}">
+<html lang="zh-CN" data-theme="{{theme || 'sakura'}}">
 <head>
   <meta charset="UTF-8" />
   <link rel="stylesheet" href="{{cssHref}}" />
@@ -7,13 +7,26 @@
 <body>
   <div id="container" style="zoom: {{renderScale || 1.4}};">
     <div class="page">
+      <div class="anime-only anime-block dispatch-ribbon"><span>✧ STAR DISPATCH · Gemini 娘预告快讯</span><span class="mono">AUTO DISPATCH</span></div>
       <div class="doc-header">
         <div>
+          <div class="anime-only anime-pill camp-gemini">✧ Gemini 娘 · 变动提醒</div>
           <div class="doc-title">Gemini Reset 变动提醒</div>
           <div class="doc-sub">Google Antigravity (Gemini) · 数据源状态：{{monitor.label}}</div>
         </div>
-        <div class="doc-meta">
-          <div>检查时间 <strong class="mono">{{checkedAt}}</strong></div>
+        <div class="header-right">
+          <div class="doc-meta">
+            <div>检查时间 <strong class="mono">{{checkedAt}}</strong></div>
+          </div>
+          {{if assets && assets.geminiChibi}}
+          <div class="anime-only mascot-group">
+            <div class="mascot-bubble">星轨刷新！Gemini 娘捕获到新的 Antigravity 变动啦 ✧</div>
+            <div class="mascot-stand camp-gemini">
+              <div class="mascot-frame"><img src="{{assets.geminiChibi}}" alt="Gemini娘" /></div>
+              {{if assets.geminiLogo}}<span class="mascot-logo-badge"><img src="{{assets.geminiLogo}}" alt="" /></span>{{/if}}
+            </div>
+          </div>
+          {{/if}}
         </div>
       </div>
 

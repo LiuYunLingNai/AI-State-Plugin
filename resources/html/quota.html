@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="{{theme || 'clarity'}}">
+<html lang="zh-CN" data-theme="{{theme || 'sakura'}}">
 <head>
   <meta charset="UTF-8" />
   <link rel="stylesheet" href="{{cssHref}}" />
@@ -9,12 +9,24 @@
     <div class="page">
       <div class="doc-header">
         <div>
+          <div class="anime-only anime-pill camp-codex">✦ 白龙娘 · 个人能量手账</div>
           <div class="doc-title">{{title}}</div>
           <div class="doc-sub">{{userName}} · 数据仅保存在本机，不上传至第三方</div>
         </div>
-        <div class="doc-meta">
-          <div>记录保存 <strong class="mono">{{savedAtText}}</strong></div>
-          <div>当前测算 <span class="mono">{{renderedAt}}</span></div>
+        <div class="header-right">
+          <div class="doc-meta">
+            <div>记录保存 <strong class="mono">{{savedAtText}}</strong></div>
+            <div>当前测算 <span class="mono">{{renderedAt}}</span></div>
+          </div>
+          {{if assets && assets.codexChibi}}
+          <div class="anime-only mascot-group">
+            <div class="mascot-bubble">{{if budget && budget.willRunOut}}按目前消耗速度会提前见底哦，省着点用呢 💦{{else}}能量状态平稳，继续元气写代码吧 ✨{{/if}}</div>
+            <div class="mascot-stand camp-codex">
+              <div class="mascot-frame"><img src="{{assets.codexChibi}}" alt="白龙娘" /></div>
+              {{if assets.openaiLogo}}<span class="mascot-logo-badge"><img src="{{assets.openaiLogo}}" alt="" /></span>{{/if}}
+            </div>
+          </div>
+          {{/if}}
         </div>
       </div>
 

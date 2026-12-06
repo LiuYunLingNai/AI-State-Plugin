@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="{{theme || 'clarity'}}">
+<html lang="zh-CN" data-theme="{{theme || 'sakura'}}">
 <head>
   <meta charset="UTF-8" />
   <link rel="stylesheet" href="{{cssHref}}" />
@@ -7,13 +7,26 @@
 <body>
   <div id="container" style="zoom: {{renderScale || 1.4}};">
     <div class="page">
+      <div class="anime-only anime-block dispatch-ribbon"><span>✦ NEWS FLASH · 白龙娘实时播报</span><span class="mono">AUTO DISPATCH</span></div>
       <div class="doc-header">
         <div>
+          <div class="anime-only anime-pill camp-codex">✦ 白龙娘 · 额度重置快讯</div>
           <div class="doc-title">Codex Reset 变动提醒</div>
           <div class="doc-sub">当前状态：{{statusMeta.short}} · 官方服务：{{serviceMeta.label}}</div>
         </div>
-        <div class="doc-meta">
-          <div>检查时间 <strong class="mono">{{checkedAt}}</strong></div>
+        <div class="header-right">
+          <div class="doc-meta">
+            <div>检查时间 <strong class="mono">{{checkedAt}}</strong></div>
+          </div>
+          {{if assets && assets.codexChibi}}
+          <div class="anime-only mascot-group">
+            <div class="mascot-bubble">白龙娘监测到 Codex 新变动啦，快来看看最新情报 ✨</div>
+            <div class="mascot-stand camp-codex">
+              <div class="mascot-frame"><img src="{{assets.codexChibi}}" alt="白龙娘" /></div>
+              {{if assets.openaiLogo}}<span class="mascot-logo-badge"><img src="{{assets.openaiLogo}}" alt="" /></span>{{/if}}
+            </div>
+          </div>
+          {{/if}}
         </div>
       </div>
 

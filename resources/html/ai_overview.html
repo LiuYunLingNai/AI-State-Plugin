@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="{{theme || 'clarity'}}">
+<html lang="zh-CN" data-theme="{{theme || 'sakura'}}">
 <head>
   <meta charset="UTF-8" />
   <link rel="stylesheet" href="{{cssHref}}" />
@@ -9,12 +9,35 @@
     <div class="page">
       <div class="doc-header">
         <div>
+          <div class="anime-only anime-pill">✦ 星轨观测站 · 全平台总览</div>
           <div class="doc-title">AI 状态与重置总览</div>
           <div class="doc-sub">Codex Reset · Gemini Reset · OpenAI &amp; DeepSeek 官方服务可用性</div>
         </div>
-        <div class="doc-meta">
-          <div>生成时间 <strong class="mono">{{renderedAt}}</strong></div>
-          <div>时区 <span class="mono">{{timezone}}</span></div>
+        <div class="header-right">
+          <div class="doc-meta">
+            <div>生成时间 <strong class="mono">{{renderedAt}}</strong></div>
+            <div>时区 <span class="mono">{{timezone}}</span></div>
+          </div>
+          {{if assets && assets.codexChibi}}
+          <div class="anime-only mascot-trio">
+            <div class="mascot-stand compact camp-codex">
+              <div class="mascot-frame"><img src="{{assets.codexChibi}}" alt="白龙娘" /></div>
+              {{if assets.openaiLogo}}<span class="mascot-logo-badge"><img src="{{assets.openaiLogo}}" alt="OpenAI" /></span>{{/if}}
+            </div>
+            {{if assets.geminiChibi}}
+            <div class="mascot-stand compact camp-gemini">
+              <div class="mascot-frame"><img src="{{assets.geminiChibi}}" alt="Gemini娘" /></div>
+              {{if assets.geminiLogo}}<span class="mascot-logo-badge"><img src="{{assets.geminiLogo}}" alt="Gemini" /></span>{{/if}}
+            </div>
+            {{/if}}
+            {{if assets.deepseekChibi}}
+            <div class="mascot-stand compact camp-deepseek">
+              <div class="mascot-frame"><img src="{{assets.deepseekChibi}}" alt="蓝色大肥鱼" /></div>
+              {{if assets.deepseekLogo}}<span class="mascot-logo-badge"><img src="{{assets.deepseekLogo}}" alt="DeepSeek" /></span>{{/if}}
+            </div>
+            {{/if}}
+          </div>
+          {{/if}}
         </div>
       </div>
 
@@ -23,7 +46,7 @@
         <div class="overview-strip">
           <div class="overview-tile tone-{{if codex.ok}}{{codex.statusTone}}{{else}}red{{/if}}">
             <div class="overview-tile-top">
-              <span class="overview-tile-name">CODEX RESET</span>
+              <span class="overview-tile-name overview-tile-brand">{{if assets && assets.openaiLogo}}<img class="brand-logo" src="{{assets.openaiLogo}}" alt="" />{{/if}}CODEX RESET</span>
               <span class="status-dot tone-{{if codex.ok}}{{codex.statusTone}}{{else}}red{{/if}}"></span>
             </div>
             <div class="overview-tile-val">{{if codex.ok}}{{codex.statusLabel}}{{else}}数据获取失败{{/if}}</div>
@@ -34,7 +57,7 @@
 
           <div class="overview-tile tone-{{if !gemini.enabled}}slate{{else if gemini.ok}}{{gemini.headlineTone}}{{else}}red{{/if}}">
             <div class="overview-tile-top">
-              <span class="overview-tile-name">GEMINI RESET</span>
+              <span class="overview-tile-name overview-tile-brand">{{if assets && assets.geminiLogo}}<img class="brand-logo" src="{{assets.geminiLogo}}" alt="" />{{/if}}GEMINI RESET</span>
               <span class="status-dot tone-{{if !gemini.enabled}}slate{{else if gemini.ok}}{{gemini.headlineTone}}{{else}}red{{/if}}"></span>
             </div>
             <div class="overview-tile-val">
@@ -47,7 +70,7 @@
 
           <div class="overview-tile tone-{{if !deepseek.enabled}}slate{{else if deepseek.ok}}{{deepseek.overallTone}}{{else}}red{{/if}}">
             <div class="overview-tile-top">
-              <span class="overview-tile-name">DEEPSEEK 服务</span>
+              <span class="overview-tile-name overview-tile-brand">{{if assets && assets.deepseekLogo}}<img class="brand-logo" src="{{assets.deepseekLogo}}" alt="" />{{/if}}DEEPSEEK 服务</span>
               <span class="status-dot tone-{{if !deepseek.enabled}}slate{{else if deepseek.ok}}{{deepseek.overallTone}}{{else}}red{{/if}}"></span>
             </div>
             <div class="overview-tile-val">
@@ -70,7 +93,7 @@
             <!-- Codex Reset 卡片 -->
             <div class="split-col tint-{{if codex.ok}}{{codex.statusTone}}{{else}}red{{/if}}">
               <div class="col-head">
-                <span class="col-label">Codex Reset</span>
+                <span class="col-label col-label-wrap">{{if assets && assets.openaiLogo}}<img class="brand-logo" src="{{assets.openaiLogo}}" alt="" />{{/if}}Codex Reset</span>
                 <span class="tag tone-{{if codex.ok}}{{codex.statusTone}}{{else}}red{{/if}}">
                   {{if codex.ok}}{{codex.statusLabel}}{{else}}拉取失败{{/if}}
                 </span>
@@ -103,7 +126,7 @@
             <!-- Gemini Reset 卡片 -->
             <div class="split-col tint-{{if !gemini.enabled}}slate{{else if gemini.ok}}{{gemini.headlineTone}}{{else}}red{{/if}}">
               <div class="col-head">
-                <span class="col-label">Gemini Reset</span>
+                <span class="col-label col-label-wrap">{{if assets && assets.geminiLogo}}<img class="brand-logo" src="{{assets.geminiLogo}}" alt="" />{{/if}}Gemini Reset</span>
                 <span class="tag tone-{{if !gemini.enabled}}slate{{else if gemini.ok}}{{gemini.monitor.tone}}{{else}}red{{/if}}">
                   {{if !gemini.enabled}}已关闭{{else if gemini.ok}}{{gemini.monitor.label}}{{else}}拉取失败{{/if}}
                 </span>
@@ -150,7 +173,7 @@
             <!-- OpenAI Status -->
             <div class="split-col tint-{{if openaiService.ok}}{{openaiService.tone}}{{else}}slate{{/if}}">
               <div class="col-head">
-                <span class="col-label">OpenAI 官方服务</span>
+                <span class="col-label col-label-wrap">{{if assets && assets.openaiLogo}}<img class="brand-logo" src="{{assets.openaiLogo}}" alt="" />{{/if}}OpenAI 官方服务</span>
                 <span class="tag tone-{{openaiService.tone}}">{{openaiService.label}}</span>
               </div>
               {{if openaiService.ok}}
@@ -167,7 +190,7 @@
             <!-- DeepSeek Status -->
             <div class="split-col tint-{{if !deepseek.enabled}}slate{{else if deepseek.ok}}{{deepseek.overallTone}}{{else}}red{{/if}}">
               <div class="col-head">
-                <span class="col-label">DeepSeek 官方服务</span>
+                <span class="col-label col-label-wrap">{{if assets && assets.deepseekLogo}}<img class="brand-logo" src="{{assets.deepseekLogo}}" alt="" />{{/if}}DeepSeek 官方服务</span>
                 <span class="tag tone-{{if !deepseek.enabled}}slate{{else if deepseek.ok}}{{deepseek.overallTone}}{{else}}red{{/if}}">
                   {{if !deepseek.enabled}}已关闭{{else if deepseek.ok}}{{deepseek.overallLabel}}{{else}}拉取失败{{/if}}
                 </span>

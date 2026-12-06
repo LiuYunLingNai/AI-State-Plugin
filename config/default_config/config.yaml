@@ -16,8 +16,8 @@ api:
 display:
   # 是否优先渲染图片卡片（失败时自动回退纯文字）
   renderImage: true
-  # 卡片视觉主题：clarity（深松绿报头+暖白报刊风，默认） | obsidian（深邃暗夜仪表盘风）
-  theme: clarity
+  # 卡片视觉主题：sakura（樱绘晴空·二次元日间，默认） | starlight（星夜霓虹·二次元夜间） | clarity（暖纸松绿·经典报刊） | obsidian（深焙暖咖·经典夜色）
+  theme: sakura
   # 卡片高清缩放倍率（1.0 - 2.0，默认 1.4，手机 QQ 放大更清晰）
   renderScale: 1.4
   # 图片格式：png | jpeg

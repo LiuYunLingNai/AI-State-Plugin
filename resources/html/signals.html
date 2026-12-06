@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="{{theme || 'clarity'}}">
+<html lang="zh-CN" data-theme="{{theme || 'sakura'}}">
 <head>
   <meta charset="UTF-8" />
   <link rel="stylesheet" href="{{cssHref}}" />
@@ -9,12 +9,24 @@
     <div class="page">
       <div class="doc-header">
         <div>
+          <div class="anime-only anime-pill camp-codex">✦ 白龙娘 · 社区线索板</div>
           <div class="doc-title">待核验公开线索</div>
           <div class="doc-sub">采集自公开问题列表与社区反馈，不等同于官方确认重置</div>
         </div>
-        <div class="doc-meta">
-          <div>最新 <strong class="mono">{{signals.length}} / {{total}}</strong> 条</div>
-          <div class="mono">{{renderedAt}}</div>
+        <div class="header-right">
+          <div class="doc-meta">
+            <div>最新 <strong class="mono">{{signals.length}} / {{total}}</strong> 条</div>
+            <div class="mono">{{renderedAt}}</div>
+          </div>
+          {{if assets && assets.codexChibi}}
+          <div class="anime-only mascot-group">
+            
+            <div class="mascot-stand camp-codex">
+              <div class="mascot-frame"><img src="{{assets.codexChibi}}" alt="白龙娘" /></div>
+              {{if assets.openaiLogo}}<span class="mascot-logo-badge"><img src="{{assets.openaiLogo}}" alt="" /></span>{{/if}}
+            </div>
+          </div>
+          {{/if}}
         </div>
       </div>
 

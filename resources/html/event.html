@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="{{theme || 'clarity'}}">
+<html lang="zh-CN" data-theme="{{theme || 'sakura'}}">
 <head>
   <meta charset="UTF-8" />
   <link rel="stylesheet" href="{{cssHref}}" />
@@ -9,15 +9,27 @@
     <div class="page">
       <div class="doc-header">
         <div>
+          <div class="anime-only anime-pill camp-codex">✦ 白龙娘 · 原始证据档案</div>
           <div class="doc-title">{{ev.title}}</div>
           <div class="doc-sub mono">/api/events/{{ev.id}}</div>
         </div>
-        <div class="doc-meta">
-          <div style="display:flex;gap:6px;justify-content:flex-end;">
-            <span class="tag tone-{{ev.typeTone}}">{{ev.typeLabel}}</span>
-            <span class="tag tone-{{ev.statusTone}}">{{ev.statusLabel}}</span>
+        <div class="header-right">
+          <div class="doc-meta">
+            <div style="display:flex;gap:6px;justify-content:flex-end;">
+              <span class="tag tone-{{ev.typeTone}}">{{ev.typeLabel}}</span>
+              <span class="tag tone-{{ev.statusTone}}">{{ev.statusLabel}}</span>
+            </div>
+            <div style="margin-top:4px;">时区 {{timezone}}</div>
           </div>
-          <div style="margin-top:4px;">时区 {{timezone}}</div>
+          {{if assets && assets.codexChibi}}
+          <div class="anime-only mascot-group">
+            
+            <div class="mascot-stand camp-codex">
+              <div class="mascot-frame"><img src="{{assets.codexChibi}}" alt="白龙娘" /></div>
+              {{if assets.openaiLogo}}<span class="mascot-logo-badge"><img src="{{assets.openaiLogo}}" alt="" /></span>{{/if}}
+            </div>
+          </div>
+          {{/if}}
         </div>
       </div>
 

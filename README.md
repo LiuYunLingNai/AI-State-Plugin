@@ -6,7 +6,7 @@
 - **Gemini Reset**（[geminireset.com](https://geminireset.com)）：Google Antigravity (Gemini) 最新重置公告、待兑现重置预告、历史间隔统计、RSS 近期事件（重置 / 预告 / 额度调整）与独立逐目标重试推送；
 - **DeepSeek 官方服务状态**（[status.deepseek.com](https://status.deepseek.com/history)）：实时 7 个官方核心服务组件状态、RSS 事故历史与详情查询、新故障及故障恢复自动播报。
 
-内置图片卡片渲染（Clarity 暖纸松绿 / Obsidian 深焙暖咖双主题，失败自动回退纯文字）与完整锅巴面板配置。
+内置图片卡片渲染（**Sakura 樱绘晴空 / Starlight 星夜霓虹**二次元白龙娘 × Gemini 娘 × 蓝色大肥鱼双主题，以及 **Clarity 暖纸松绿 / Obsidian 深焙暖咖**经典报刊双主题，失败自动回退纯文字）与完整锅巴面板配置。
 
 ---
 
@@ -52,7 +52,7 @@ git -C ./plugins/AI-State-Plugin pull
 
 支持两种方式修改配置（修改后即时生效，仅更改轮询 Cron 需重启）：
 
-1. **锅巴面板（推荐）**：进入锅巴 Web 面板 → **插件管理** → **AI-State-Plugin（AI 状态与重置监控）**，可视化配置三平台 API 地址、响应语言、缓存秒数、HTTP/HTTPS 代理、**视觉主题（Clarity 明亮松绿报刊风 / Obsidian 深焙暖咖夜色风）**、**高清缩放倍率**、图片渲染开关、显示时区、轮询 Cron 和推送群组。
+1. **锅巴面板（推荐）**：进入锅巴 Web 面板 → **插件管理** → **AI-State-Plugin（AI 状态与重置监控）**，可视化配置三平台 API 地址、响应语言、缓存秒数、HTTP/HTTPS 代理、**视觉主题（Sakura 樱绘晴空二次元日间 / Starlight 星夜霓虹二次元夜间 / Clarity 经典松绿报刊 / Obsidian 经典深焙夜色）**、**高清缩放倍率**、图片渲染开关、显示时区、轮询 Cron 和推送群组。
 2. **手动编辑**：修改 `plugins/AI-State-Plugin/config/config/config.yaml`（请勿直接改 `default_config/config.yaml`）。
 
 > 若部署服务器无法直连 `codexreset.dev`、`geminireset.com` 或 `status.deepseek.com`，在配置的 `api.proxy` 中填写 HTTP/HTTPS 代理地址（例如 `http://127.0.0.1:7890`）即可。Gemini 与 DeepSeek 默认均开启 `inheritProxy: true`，留空时自动继承全局 `api.proxy`；如需分开设置，直接填写各自的 `proxy` 或关闭 `inheritProxy`。
@@ -152,3 +152,4 @@ git -C ./plugins/AI-State-Plugin pull
 - Gemini 公开数据来源：[Gemini Reset (`geminireset.com`)](https://geminireset.com)（含公开方法论说明 [methodology](https://geminireset.com/methodology/)）
 - DeepSeek 官方服务状态来源：[DeepSeek Status (`status.deepseek.com`)](https://status.deepseek.com/history)
 - 本插件为独立社区工具，与 OpenAI、Google 及 DeepSeek 无隶属关系；公开重置公告不代表所有个人账户已同步刷新，请以对应客户端内的个人额度面板为准。
+- 二次元主题内置的白龙娘 / Gemini 娘 / 蓝色大肥鱼 Q 版同人立绘源自社区开源项目 [EDMOK/blue-fish-archive](https://github.com/EDMOK/blue-fish-archive)，平台矢量标志源自 [@lobehub/icons](https://github.com/lobehub/lobe-icons)。

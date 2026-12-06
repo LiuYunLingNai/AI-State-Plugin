@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="{{theme || 'clarity'}}">
+<html lang="zh-CN" data-theme="{{theme || 'sakura'}}">
 <head>
   <meta charset="UTF-8" />
   <link rel="stylesheet" href="{{cssHref}}" />
@@ -9,12 +9,24 @@
     <div class="page">
       <div class="doc-header">
         <div>
+          <div class="anime-only anime-pill camp-gemini">✧ Gemini 娘 · 星轨追踪站</div>
           <div class="doc-title">Gemini 重置状态</div>
           <div class="doc-sub">{{product}} · geminireset.com</div>
         </div>
-        <div class="doc-meta">
-          <div>快照生成 <strong class="mono">{{generatedAtText}}</strong>（{{timezone}}）</div>
-          <div>{{if fromCache}}缓存{{else}}实时{{/if}} · 上次巡检 <span class="mono">{{monitor.lastSuccessText}}</span></div>
+        <div class="header-right">
+          <div class="doc-meta">
+            <div>快照生成 <strong class="mono">{{generatedAtText}}</strong>（{{timezone}}）</div>
+            <div>{{if fromCache}}缓存{{else}}实时{{/if}} · 上次巡检 <span class="mono">{{monitor.lastSuccessText}}</span></div>
+          </div>
+          {{if assets && assets.geminiChibi}}
+          <div class="anime-only mascot-group">
+            
+            <div class="mascot-stand camp-gemini">
+              <div class="mascot-frame"><img src="{{assets.geminiChibi}}" alt="Gemini娘" /></div>
+              {{if assets.geminiLogo}}<span class="mascot-logo-badge"><img src="{{assets.geminiLogo}}" alt="" /></span>{{/if}}
+            </div>
+          </div>
+          {{/if}}
         </div>
       </div>
 

@@ -969,3 +969,386 @@ body {
 .tint-red .citation {
   border-left-color: var(--red);
 }
+
+/* ===== Brand Logo & Anime Theme Extensions ===== */
+.brand-logo {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  vertical-align: -2px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.col-label-wrap,
+.overview-tile-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.anime-only {
+  display: none;
+}
+
+/* ----- 二次元日间主题：Sakura 樱绘晴空 ----- */
+[data-theme='sakura'] {
+  --outer-bg: #f4eff8;
+  --bg: #fffdff;
+  --bg-header: linear-gradient(135deg, #fff0f6 0%, #eef5ff 100%);
+  --bg-subtle: #f7f3fc;
+  --bg-quote: #ffffff;
+  --bg-table-head: #f5effb;
+  --border: #dfd2ee;
+  --border-strong: #cbb7e3;
+  --top-rule: #ff85b3;
+
+  --ink: #262338;
+  --ink-2: #5c5675;
+  --ink-3: #867fa1;
+
+  --emerald: #139a74;
+  --emerald-bg: #e5fbf3;
+  --emerald-tint: #f2fdf8;
+  --emerald-bd: #a5e8cf;
+
+  --amber: #d97706;
+  --amber-bg: #fff4dc;
+  --amber-tint: #fff9eb;
+  --amber-bd: #f7d188;
+
+  --blue: #3b7bf2;
+  --blue-bg: #eaf2ff;
+  --blue-tint: #f4f8ff;
+  --blue-bd: #bdd4ff;
+
+  --red: #e13c6c;
+  --red-bg: #ffe8ef;
+  --red-tint: #fff3f7;
+  --red-bd: #f7b1c6;
+
+  --slate: #645d7c;
+  --slate-bg: #efeaf7;
+  --slate-tint: #f7f4fb;
+  --slate-bd: #d7cde8;
+
+  --track: #eae3f5;
+  --cmd-bg: #ffffff;
+  --cmd-ink: #6a4ce0;
+  --cmd-bd: #cbb7e3;
+  --sheet-shadow: 0 14px 36px rgba(96, 68, 140, 0.13);
+
+  --anime-grid: rgba(155, 126, 200, 0.16);
+  --anime-top-grad: linear-gradient(90deg, #ff85b3 0%, #9d8cff 50%, #58c7f3 100%);
+  --anime-codex: #16a085;
+  --anime-gemini: #7c5cff;
+  --anime-deepseek: #4d6bfe;
+  --anime-bubble-bg: rgba(255, 255, 255, 0.94);
+  --anime-key-shadow: 0 2px 0 #d5c5ea;
+  --anime-ribbon-bg: repeating-linear-gradient(-45deg, #fff0f6 0 10px, #eaf4ff 10px 20px);
+}
+
+/* ----- 二次元夜间主题：Starlight 星夜霓虹 ----- */
+[data-theme='starlight'] {
+  --outer-bg: #0d1021;
+  --bg: #151932;
+  --bg-header: linear-gradient(135deg, #20254d 0%, #162442 100%);
+  --bg-subtle: #1c2142;
+  --bg-quote: #1a1f3d;
+  --bg-table-head: #1c2246;
+  --border: #2f3a68;
+  --border-strong: #425291;
+  --top-rule: #ff6ea9;
+
+  --ink: #f3f5ff;
+  --ink-2: #bcc5eb;
+  --ink-3: #8b96c7;
+
+  --emerald: #4ff2b8;
+  --emerald-bg: rgba(79, 242, 184, 0.14);
+  --emerald-tint: rgba(79, 242, 184, 0.08);
+  --emerald-bd: rgba(79, 242, 184, 0.34);
+
+  --amber: #ffd166;
+  --amber-bg: rgba(255, 209, 102, 0.15);
+  --amber-tint: rgba(255, 209, 102, 0.08);
+  --amber-bd: rgba(255, 209, 102, 0.36);
+
+  --blue: #5ce1ff;
+  --blue-bg: rgba(92, 225, 255, 0.14);
+  --blue-tint: rgba(92, 225, 255, 0.08);
+  --blue-bd: rgba(92, 225, 255, 0.34);
+
+  --red: #ff6b93;
+  --red-bg: rgba(255, 107, 147, 0.16);
+  --red-tint: rgba(255, 107, 147, 0.09);
+  --red-bd: rgba(255, 107, 147, 0.38);
+
+  --slate: #a8b1d9;
+  --slate-bg: rgba(168, 177, 217, 0.12);
+  --slate-tint: rgba(168, 177, 217, 0.06);
+  --slate-bd: #364173;
+
+  --track: #262d57;
+  --cmd-bg: #222952;
+  --cmd-ink: #6ee7ff;
+  --cmd-bd: #425291;
+  --sheet-shadow: 0 18px 46px rgba(0, 0, 0, 0.55);
+
+  --anime-grid: rgba(114, 146, 255, 0.14);
+  --anime-top-grad: linear-gradient(90deg, #ff6ea9 0%, #9d7bff 50%, #4de6ff 100%);
+  --anime-codex: #4ff2b8;
+  --anime-gemini: #b294ff;
+  --anime-deepseek: #4de6ff;
+  --anime-bubble-bg: rgba(25, 31, 64, 0.9);
+  --anime-key-shadow: 0 2px 0 #090c1c;
+  --anime-ribbon-bg: repeating-linear-gradient(-45deg, rgba(255, 110, 169, 0.16) 0 10px, rgba(77, 230, 255, 0.1) 10px 20px);
+}
+
+/* ----- 二次元主题共享视觉升级（仅 sakura / starlight 生效） ----- */
+[data-theme='sakura'] .anime-only,
+[data-theme='starlight'] .anime-only {
+  display: inline-flex;
+}
+
+[data-theme='sakura'] .anime-only.anime-block,
+[data-theme='starlight'] .anime-only.anime-block {
+  display: flex;
+}
+
+[data-theme='sakura'] #container,
+[data-theme='starlight'] #container {
+  background-color: var(--outer-bg);
+  background-image:
+    radial-gradient(var(--anime-grid) 1.5px, transparent 1.5px),
+    radial-gradient(var(--anime-grid) 1px, transparent 1px);
+  background-size: 26px 26px;
+  background-position: 0 0, 13px 13px;
+}
+
+[data-theme='sakura'] .page,
+[data-theme='starlight'] .page {
+  border-top: none;
+  border-width: 1.5px;
+  border-radius: 16px;
+  position: relative;
+}
+
+[data-theme='sakura'] .page::before,
+[data-theme='starlight'] .page::before {
+  content: '';
+  display: block;
+  height: 6px;
+  background: var(--anime-top-grad);
+}
+
+[data-theme='sakura'] .doc-header,
+[data-theme='starlight'] .doc-header {
+  align-items: center;
+  background: var(--bg-header);
+  border-bottom: 1.5px dashed var(--border);
+  padding: 18px 26px 16px;
+}
+
+[data-theme='sakura'] .doc-title,
+[data-theme='starlight'] .doc-title {
+  font-style: italic;
+  letter-spacing: 0.01em;
+}
+
+[data-theme='sakura'] .section,
+[data-theme='starlight'] .section {
+  border-top: 1.5px dashed var(--border);
+}
+
+[data-theme='sakura'] .split-col,
+[data-theme='starlight'] .split-col,
+[data-theme='sakura'] .verdict-row,
+[data-theme='starlight'] .verdict-row,
+[data-theme='sakura'] .dispatch-item,
+[data-theme='starlight'] .dispatch-item,
+[data-theme='sakura'] .overview-tile,
+[data-theme='starlight'] .overview-tile {
+  border-radius: 12px;
+  border-width: 1.5px;
+}
+
+[data-theme='sakura'] .tag,
+[data-theme='starlight'] .tag {
+  border-radius: 999px;
+  padding: 1px 10px;
+}
+
+[data-theme='sakura'] .comp-pill,
+[data-theme='starlight'] .comp-pill {
+  border-radius: 999px;
+  padding: 3px 10px;
+}
+
+[data-theme='sakura'] .meter-track,
+[data-theme='starlight'] .meter-track {
+  border-radius: 999px;
+  height: 10px;
+}
+
+[data-theme='sakura'] .meter-fill,
+[data-theme='starlight'] .meter-fill {
+  border-radius: 999px;
+}
+
+[data-theme='sakura'] .meter-fill.tone-emerald,
+[data-theme='starlight'] .meter-fill.tone-emerald {
+  background: linear-gradient(90deg, var(--emerald), #5ce1ff);
+}
+
+[data-theme='sakura'] .meter-fill.tone-blue,
+[data-theme='starlight'] .meter-fill.tone-blue {
+  background: linear-gradient(90deg, var(--anime-gemini), var(--blue));
+}
+
+[data-theme='sakura'] .cmd-code,
+[data-theme='starlight'] .cmd-code {
+  border-radius: 8px;
+  box-shadow: var(--anime-key-shadow);
+  padding: 2px 9px;
+}
+
+[data-theme='sakura'] .doc-footer,
+[data-theme='starlight'] .doc-footer {
+  border-top: 1.5px dashed var(--border);
+}
+
+/* ----- 二次元角色立绘贴纸 & 气泡 ----- */
+.anime-pill {
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  margin-bottom: 6px;
+  background: var(--blue-bg);
+  color: var(--blue);
+  border: 1px solid var(--blue-bd);
+}
+
+.anime-pill.camp-codex { background: var(--emerald-bg); color: var(--emerald); border-color: var(--emerald-bd); }
+.anime-pill.camp-gemini { background: rgba(124, 92, 255, 0.13); color: var(--anime-gemini); border-color: rgba(124, 92, 255, 0.34); }
+.anime-pill.camp-deepseek { background: var(--blue-bg); color: var(--anime-deepseek); border-color: var(--blue-bd); }
+
+.dispatch-ribbon {
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 26px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  background: var(--anime-ribbon-bg);
+  color: var(--ink-2);
+  border-bottom: 1px solid var(--border);
+}
+
+.mascot-group {
+  align-items: center;
+  gap: 10px;
+}
+
+.mascot-bubble {
+  max-width: 210px;
+  padding: 7px 11px;
+  border-radius: 12px;
+  background: var(--anime-bubble-bg);
+  border: 1.5px solid var(--border-strong);
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--ink);
+  position: relative;
+}
+
+.mascot-stand {
+  position: relative;
+  width: 64px;
+  height: 90px;
+  flex-shrink: 0;
+}
+
+.mascot-stand.compact {
+  width: 52px;
+  height: 74px;
+}
+
+.mascot-frame {
+  width: 100%;
+  height: 100%;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #ffffff;
+  border: 2px solid var(--border-strong);
+  box-shadow: 0 5px 14px rgba(38, 35, 56, 0.14);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px;
+}
+
+.mascot-stand.camp-codex .mascot-frame { border-color: var(--anime-codex); }
+.mascot-stand.camp-gemini .mascot-frame { border-color: var(--anime-gemini); }
+.mascot-stand.camp-deepseek .mascot-frame { border-color: var(--anime-deepseek); }
+
+.mascot-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.mascot-logo-badge {
+  position: absolute;
+  right: -5px;
+  bottom: -5px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--bg);
+  border: 1.5px solid var(--border-strong);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+}
+
+.mascot-stand.compact .mascot-logo-badge {
+  width: 18px;
+  height: 18px;
+  right: -4px;
+  bottom: -4px;
+}
+
+.mascot-stand.camp-codex .mascot-logo-badge { border-color: var(--anime-codex); }
+.mascot-stand.camp-gemini .mascot-logo-badge { border-color: var(--anime-gemini); }
+.mascot-stand.camp-deepseek .mascot-logo-badge { border-color: var(--anime-deepseek); }
+
+.mascot-logo-badge img {
+  width: 13px;
+  height: 13px;
+  object-fit: contain;
+  display: block;
+}
+
+.mascot-stand.compact .mascot-logo-badge img {
+  width: 11px;
+  height: 11px;
+}
+
+.mascot-trio {
+  align-items: flex-end;
+  gap: 8px;
+}

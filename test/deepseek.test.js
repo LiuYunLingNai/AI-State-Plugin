@@ -443,11 +443,21 @@ test('DeepSeek 与聚合总览全部 4 个 HTML 模板在双主题下编译无�
     deepseek_push: dsPushView,
   }
 
-  for (const theme of ['clarity', 'obsidian']) {
+  const mockAssets = {
+    codexChibi: 'file:///codex-chibi.webp',
+    geminiChibi: 'file:///gemini-chibi.webp',
+    deepseekChibi: 'file:///deepseek-chibi.webp',
+    openaiLogo: 'file:///logo-openai.svg',
+    geminiLogo: 'file:///logo-gemini.svg',
+    deepseekLogo: 'file:///logo-deepseek.svg',
+  }
+
+  for (const theme of ['sakura', 'starlight', 'clarity', 'obsidian']) {
     for (const [name, data] of Object.entries(cases)) {
       const src = fs.readFileSync(path.join(HTML_DIR, `${name}.html`), 'utf8')
-      const html = template.render(src, { cssHref: 'file:///common.css', theme, renderScale: 1.4, ...data })
+      const html = template.render(src, { cssHref: 'file:///common.css', assets: mockAssets, theme, renderScale: 1.4, ...data })
       assert.ok(html.includes('id="container"'), `${name}.html (${theme}) 缺少 #container`)
+      assert.ok(html.includes(`data-theme="${theme}"`), `${name}.html 缺少主题标记`)
       assert.ok(!html.includes('[object Object]'), `${name}.html (${theme}) 存在未格式化的对象`)
       assert.ok(!html.includes('{"text":'), `${name}.html (${theme}) 存在 JSON 泄漏`)
     }

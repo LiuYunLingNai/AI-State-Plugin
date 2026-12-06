@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="{{theme || 'clarity'}}">
+<html lang="zh-CN" data-theme="{{theme || 'sakura'}}">
 <head>
   <meta charset="UTF-8" />
   <link rel="stylesheet" href="{{cssHref}}" />
@@ -7,13 +7,26 @@
 <body>
   <div id="container" style="zoom: {{renderScale || 1.4}};">
     <div class="page">
+      <div class="anime-only anime-block dispatch-ribbon"><span>🐳 DEEPSEA RADAR · 蓝色大肥鱼状态播报</span><span class="mono">AUTO DISPATCH</span></div>
       <div class="doc-header">
         <div>
+          <div class="anime-only anime-pill camp-deepseek">🐳 蓝色大肥鱼 · 事故/恢复快讯</div>
           <div class="doc-title">DeepSeek 服务状态播报</div>
           <div class="doc-sub">官方状态页事故 / 恢复提醒 · status.deepseek.com</div>
         </div>
-        <div class="doc-meta">
-          <div>检查时间 <strong class="mono">{{checkedAt}}</strong></div>
+        <div class="header-right">
+          <div class="doc-meta">
+            <div>检查时间 <strong class="mono">{{checkedAt}}</strong></div>
+          </div>
+          {{if assets && assets.deepseekChibi}}
+          <div class="anime-only mascot-group">
+            <div class="mascot-bubble">大肥鱼声呐捕获到官方状态变动，快来看看是不是恢复干饭啦 🐳</div>
+            <div class="mascot-stand camp-deepseek">
+              <div class="mascot-frame"><img src="{{assets.deepseekChibi}}" alt="蓝色大肥鱼" /></div>
+              {{if assets.deepseekLogo}}<span class="mascot-logo-badge"><img src="{{assets.deepseekLogo}}" alt="" /></span>{{/if}}
+            </div>
+          </div>
+          {{/if}}
         </div>
       </div>
 

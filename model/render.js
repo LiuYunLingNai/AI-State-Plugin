@@ -1,7 +1,7 @@
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 import config from './config.js'
-import { CSS_DIR, HTML_DIR, PLUGIN_NAME } from './paths.js'
+import { CSS_DIR, HTML_DIR, IMAGES_DIR, PLUGIN_NAME } from './paths.js'
 
 let puppeteerPromise = null
 async function getPuppeteer() {
@@ -31,6 +31,14 @@ export async function renderTemplate(templateName, data = {}) {
 
   const tplFile = path.join(HTML_DIR, `${templateName}.html`)
   const cssHref = pathToFileURL(path.join(CSS_DIR, 'common.css')).href
+  const assets = {
+    codexChibi: pathToFileURL(path.join(IMAGES_DIR, 'codex-chibi.webp')).href,
+    geminiChibi: pathToFileURL(path.join(IMAGES_DIR, 'gemini-chibi.webp')).href,
+    deepseekChibi: pathToFileURL(path.join(IMAGES_DIR, 'deepseek-chibi.webp')).href,
+    openaiLogo: pathToFileURL(path.join(IMAGES_DIR, 'logo-openai.svg')).href,
+    geminiLogo: pathToFileURL(path.join(IMAGES_DIR, 'logo-gemini.svg')).href,
+    deepseekLogo: pathToFileURL(path.join(IMAGES_DIR, 'logo-deepseek.svg')).href,
+  }
   const saveId = `${templateName}_${Date.now()}_${Math.floor(Math.random() * 1000)}`
 
   try {
@@ -40,7 +48,8 @@ export async function renderTemplate(templateName, data = {}) {
       imgType: cfg.display.imgType || 'png',
       quality: cfg.display.quality || 92,
       cssHref,
-      theme: cfg.display.theme || 'clarity',
+      assets,
+      theme: cfg.display.theme || 'sakura',
       renderScale: cfg.display.renderScale || 1.4,
       pluginName: PLUGIN_NAME,
       timezone: cfg.display.timezone,

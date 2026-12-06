@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="{{theme || 'clarity'}}">
+<html lang="zh-CN" data-theme="{{theme || 'sakura'}}">
 <head>
   <meta charset="UTF-8" />
   <link rel="stylesheet" href="{{cssHref}}" />
@@ -9,12 +9,24 @@
     <div class="page">
       <div class="doc-header">
         <div>
+          <div class="anime-only anime-pill camp-deepseek">🐳 蓝色大肥鱼 · 深海雷达站</div>
           <div class="doc-title">DeepSeek 服务状态</div>
           <div class="doc-sub">官方状态页与 RSS 事故追踪 · status.deepseek.com</div>
         </div>
-        <div class="doc-meta">
-          <div>生成时间 <strong class="mono">{{renderedAt}}</strong></div>
-          <div>{{if fromCache}}缓存{{else}}实时{{/if}} · RSS 更新 <span class="mono">{{lastBuildDateText}}</span></div>
+        <div class="header-right">
+          <div class="doc-meta">
+            <div>生成时间 <strong class="mono">{{renderedAt}}</strong></div>
+            <div>{{if fromCache}}缓存{{else}}实时{{/if}} · RSS 更新 <span class="mono">{{lastBuildDateText}}</span></div>
+          </div>
+          {{if assets && assets.deepseekChibi}}
+          <div class="anime-only mascot-group">
+            
+            <div class="mascot-stand camp-deepseek">
+              <div class="mascot-frame"><img src="{{assets.deepseekChibi}}" alt="蓝色大肥鱼" /></div>
+              {{if assets.deepseekLogo}}<span class="mascot-logo-badge"><img src="{{assets.deepseekLogo}}" alt="" /></span>{{/if}}
+            </div>
+          </div>
+          {{/if}}
         </div>
       </div>
 

@@ -93,12 +93,14 @@ export function supportGuoba() {
         {
           field: 'display.theme',
           label: '卡片视觉主题',
-          bottomHelpMessage: 'clarity=暖纸松绿杂志风（默认）；obsidian=深焙暖咖夜色风',
+          bottomHelpMessage: 'sakura=樱绘晴空二次元日间（默认）；starlight=星夜霓虹二次元夜间；clarity/obsidian=经典报刊风',
           component: 'Select',
           componentProps: {
             options: [
-              { label: 'Clarity 暖纸松绿风（默认）', value: 'clarity' },
-              { label: 'Obsidian 深焙暖咖风', value: 'obsidian' },
+              { label: 'Sakura 樱绘晴空 · 二次元日间（默认）', value: 'sakura' },
+              { label: 'Starlight 星夜霓虹 · 二次元夜间', value: 'starlight' },
+              { label: 'Clarity 暖纸松绿 · 经典报刊', value: 'clarity' },
+              { label: 'Obsidian 深焙暖咖 · 经典夜色', value: 'obsidian' },
             ],
           },
         },
