@@ -8,6 +8,12 @@ import {
   getStatusMeta,
   normalizeEventView,
 } from './formatter.js'
+import {
+  buildTargetList,
+  countPendingTargets,
+  processDeliveryQueue,
+  syncAndEnqueueDeliveries,
+} from './delivery.js'
 import { renderTemplate } from './render.js'
 import { PLUGIN_NAME } from './paths.js'
 
@@ -148,170 +154,153 @@ export function detectPushNotifications(prevState, statusData, pushCfg = {}) {
   }
 }
 
-function getPushTargets() {
-  const cfg = config.get()
-  const groupBots = pushStateStore.get().groupBots || {}
-  const groups = [...new Set((cfg.push.groups || []).map(gid => String(gid).trim()).filter(Boolean))].map(groupId => ({
-    groupId,
-    botId: groupBots[groupId] || null,
-  }))
-  const privateUsers = [...new Set((cfg.push.privateUsers || []).map(uid => String(uid).trim()).filter(Boolean))]
-  return { groups, privateUsers }
-}
-
-function resolveGroupSender(groupId, preferredBotId) {
-  const Bot = globalThis.Bot
-  if (!Bot) return null
-
-  const tryPick = bot => {
-    if (!bot || typeof bot.pickGroup !== 'function') return null
-    const idCandidates = /^\d+$/.test(groupId) ? [Number(groupId), groupId] : [groupId]
-    for (const id of idCandidates) {
-      try {
-        if (bot.gl instanceof Map && !bot.gl.has(id) && !bot.gl.has(String(id))) continue
-        const group = bot.pickGroup(id)
-        if (group && typeof group.sendMsg === 'function') return group
-      } catch {}
-    }
-    return null
-  }
-
-  if (preferredBotId && Bot[preferredBotId]) {
-    const g = tryPick(Bot[preferredBotId])
-    if (g) return g
-  }
-
-  if (Array.isArray(Bot.uin)) {
-    for (const uin of Bot.uin) {
-      const g = tryPick(Bot[uin])
-      if (g) return g
-    }
-  }
-
-  try {
-    const id = /^\d+$/.test(groupId) ? Number(groupId) : groupId
-    const fallback = Bot.pickGroup?.(id)
-    if (fallback && typeof fallback.sendMsg === 'function') return fallback
-  } catch {}
-  return null
-}
-
-function resolveFriendSender(userId) {
-  const Bot = globalThis.Bot
-  if (!Bot) return null
-  const id = /^\d+$/.test(userId) ? Number(userId) : userId
-  if (Array.isArray(Bot.uin)) {
-    for (const uin of Bot.uin) {
-      const bot = Bot[uin]
-      if (!bot || typeof bot.pickFriend !== 'function') continue
-      try {
-        if (bot.fl instanceof Map && !bot.fl.has(id) && !bot.fl.has(String(id))) continue
-        const f = bot.pickFriend(id)
-        if (f && typeof f.sendMsg === 'function') return f
-      } catch {}
-    }
-  }
-  try {
-    const fallback = Bot.pickFriend?.(id)
-    if (fallback && typeof fallback.sendMsg === 'function') return fallback
-  } catch {}
-  return null
+function getPushTargets(cfgOverride = null, stateStore = pushStateStore) {
+  const cfg = cfgOverride || config.get()
+  const groupBots = stateStore.get().groupBots || {}
+  return buildTargetList({
+    groups: cfg.push?.groups || [],
+    privateUsers: cfg.push?.privateUsers || [],
+    groupBots,
+  })
 }
 
 let pollingLock = false
 
 /**
- * 执行一次轮询检查并向订阅目标播报
+ * 执行一次 Codex 轮询检查、增量入队与逐目标发送/退避重试（修复发送前提前标成功问题）
  */
-export async function pollAndNotify({ force = false, manual = false } = {}) {
-  const cfg = config.get()
+export async function pollAndNotify({
+  force = false,
+  manual = false,
+  nowMs = Date.now(),
+  cfgOverride = null,
+  stateStore = pushStateStore,
+  fetchStatus = getStatus,
+  renderPushCard = renderTemplate,
+  botRuntime = globalThis.Bot,
+} = {}) {
+  const cfg = cfgOverride || config.get()
   if (!manual && !cfg.push.enabled) {
-    return { skipped: true, reason: 'disabled', notifications: [] }
+    return { skipped: true, reason: 'disabled', notifications: [], attempted: 0, succeeded: 0, failed: 0, sentGroups: 0, sentUsers: 0, pendingTargets: 0 }
   }
   if (pollingLock) {
-    return { skipped: true, reason: 'busy', notifications: [] }
+    return { skipped: true, reason: 'busy', notifications: [], attempted: 0, succeeded: 0, failed: 0, sentGroups: 0, sentUsers: 0, pendingTargets: 0 }
   }
 
   pollingLock = true
+  const nowIso = new Date(nowMs).toISOString()
   try {
-    const { data: statusData } = await getStatus({ force })
-    const prevState = pushStateStore.get()
+    let statusRes
+    try {
+      statusRes = await fetchStatus({ force })
+    } catch (err) {
+      stateStore.save({ lastPollAt: nowIso, lastPollError: err.message })
+      throw err
+    }
+
+    const statusData = statusRes.data
+    const prevState = stateStore.get()
     const { initializedNow, notifications, nextState } = detectPushNotifications(
       prevState,
       statusData,
       cfg.push
     )
-    pushStateStore.save(nextState)
 
-    if (initializedNow || !notifications.length) {
+    const enrichedEvents = notifications.map((n, idx) => ({
+      ...n,
+      eventKey: n.eventId
+        ? `${n.kind}:${n.eventId}`
+        : `${n.kind}:${statusData?.service?.indicator || statusData?.status || idx}:${Math.floor(nowMs / 60000)}`,
+    }))
+
+    const targets = getPushTargets(cfg, stateStore)
+    const { queue, activeTargetMap } = syncAndEnqueueDeliveries({
+      prevQueue: prevState.pendingDeliveries,
+      newEvents: initializedNow ? [] : enrichedEvents,
+      activeTargets: targets.all,
+      nowIso,
+    })
+
+    stateStore.save({
+      ...nextState,
+      lastPollAt: nowIso,
+      lastSuccessPollAt: nowIso,
+      lastPollError: null,
+      pendingDeliveries: queue,
+    })
+
+    const maxRetries = Math.max(1, Number(cfg.push?.maxRetries) || 5)
+    if (initializedNow || (!cfg.push.enabled && !manual)) {
       return {
         skipped: false,
         initializedNow,
         notifications: [],
+        attempted: 0,
+        succeeded: 0,
+        failed: 0,
         sentGroups: 0,
         sentUsers: 0,
+        pendingTargets: countPendingTargets(queue, maxRetries),
         statusData,
       }
     }
 
-    const { groups, privateUsers } = getPushTargets()
-    if (!groups.length && !privateUsers.length) {
-      return {
-        skipped: false,
-        initializedNow: false,
-        notifications,
-        sentGroups: 0,
-        sentUsers: 0,
-        statusData,
-      }
-    }
-
-    const fallbackText = buildPushText(notifications, statusData)
-    const img = await renderTemplate('push', {
-      notifications,
-      statusMeta: getStatusMeta(statusData?.status),
-      serviceMeta: getServiceMeta(statusData?.service),
-      checkedAt: formatTime(statusData?.lastChecked),
-      generatedAt: formatTime(new Date().toISOString()),
+    const retryBaseSeconds = Math.max(10, Number(cfg.push?.retryBaseSeconds) || 180)
+    const delivery = await processDeliveryQueue({
+      queue,
+      activeTargetMap,
+      maxRetries,
+      retryBaseSeconds,
+      nowMs,
+      botRuntime,
+      logTag: 'Codex',
+      buildPayload: async event => {
+        const fallbackText = buildPushText([event], statusData)
+        try {
+          const img = await renderPushCard('push', {
+            notifications: [event],
+            statusMeta: getStatusMeta(statusData?.status),
+            serviceMeta: getServiceMeta(statusData?.service),
+            checkedAt: formatTime(statusData?.lastChecked),
+            generatedAt: formatTime(nowIso),
+          })
+          if (img) return img
+        } catch {}
+        return fallbackText
+      },
     })
-    const payload = img || fallbackText
 
-    let sentGroups = 0
-    for (const { groupId, botId } of groups) {
-      const sender = resolveGroupSender(groupId, botId)
-      if (!sender) {
-        globalThis.logger?.warn?.(`[${PLUGIN_NAME}] 推送跳过群 ${groupId}：未找到可用 Bot 实例`)
-        continue
-      }
-      try {
-        await sender.sendMsg(payload)
-        sentGroups += 1
-      } catch (err) {
-        globalThis.logger?.warn?.(`[${PLUGIN_NAME}] 推送到群 ${groupId} 失败：${err.message}`)
-      }
+    const deliverySummary = delivery.attempted > 0
+      ? {
+          at: nowIso,
+          attempted: delivery.attempted,
+          succeeded: delivery.succeeded,
+          failed: delivery.failed,
+          pendingTargets: delivery.pendingTargets,
+        }
+      : prevState.lastDeliverySummary
+
+    stateStore.save({
+      pendingDeliveries: delivery.remainingQueue,
+      lastDeliverySummary: deliverySummary,
+    })
+
+    if (delivery.attempted > 0) {
+      globalThis.logger?.info?.(
+        `[${PLUGIN_NAME}] Codex 推送完成：尝试 ${delivery.attempted}，成功 ${delivery.succeeded}，失败 ${delivery.failed}`
+      )
     }
 
-    let sentUsers = 0
-    for (const uid of privateUsers) {
-      const sender = resolveFriendSender(uid)
-      if (!sender) continue
-      try {
-        await sender.sendMsg(payload)
-        sentUsers += 1
-      } catch (err) {
-        globalThis.logger?.warn?.(`[${PLUGIN_NAME}] 私聊推送 ${uid} 失败：${err.message}`)
-      }
-    }
-
-    globalThis.logger?.info?.(
-      `[${PLUGIN_NAME}] 检测到 ${notifications.length} 条变更，已推送 ${sentGroups} 个群、${sentUsers} 位私聊用户`
-    )
     return {
       skipped: false,
       initializedNow: false,
-      notifications,
-      sentGroups,
-      sentUsers,
+      notifications: enrichedEvents,
+      attempted: delivery.attempted,
+      succeeded: delivery.succeeded,
+      failed: delivery.failed,
+      sentGroups: delivery.sentGroups,
+      sentUsers: delivery.sentUsers,
+      pendingTargets: delivery.pendingTargets,
       statusData,
     }
   } finally {

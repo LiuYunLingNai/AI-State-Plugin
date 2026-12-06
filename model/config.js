@@ -85,6 +85,31 @@ function normalizeConfig(raw) {
   cfg.gemini.push.retryBaseSeconds = Math.max(10, Math.min(3600, Number(cfg.gemini.push.retryBaseSeconds) || 180))
   cfg.gemini.push.maxRetries = Math.max(1, Math.min(20, Number(cfg.gemini.push.maxRetries) || 5))
 
+  cfg.deepseek = cfg.deepseek || {}
+  cfg.deepseek.enabled = cfg.deepseek.enabled !== false
+
+  cfg.deepseek.api = cfg.deepseek.api || {}
+  cfg.deepseek.api.baseUrl = String(cfg.deepseek.api.baseUrl || 'https://status.deepseek.com').replace(/\/+$/, '')
+  cfg.deepseek.api.lang = cfg.deepseek.api.lang === 'en' ? 'en' : 'zh'
+  cfg.deepseek.api.timeoutMs = Math.max(3000, Math.min(60000, Number(cfg.deepseek.api.timeoutMs) || 12000))
+  cfg.deepseek.api.cacheSeconds = Math.max(30, Math.min(3600, Number(cfg.deepseek.api.cacheSeconds) || 60))
+  cfg.deepseek.api.proxy = String(cfg.deepseek.api.proxy || '').trim()
+  cfg.deepseek.api.inheritProxy = cfg.deepseek.api.inheritProxy !== false
+
+  cfg.deepseek.push = cfg.deepseek.push || {}
+  cfg.deepseek.push.enabled = cfg.deepseek.push.enabled !== false
+  cfg.deepseek.push.cron = String(cfg.deepseek.push.cron || '35 */10 * * * *').trim() || '35 */10 * * * *'
+  cfg.deepseek.push.notifyIncident = cfg.deepseek.push.notifyIncident !== false
+  cfg.deepseek.push.notifyResolved = cfg.deepseek.push.notifyResolved !== false
+  cfg.deepseek.push.groups = Array.isArray(cfg.deepseek.push.groups)
+    ? [...new Set(cfg.deepseek.push.groups.map(v => String(v).trim()).filter(Boolean))]
+    : []
+  cfg.deepseek.push.privateUsers = Array.isArray(cfg.deepseek.push.privateUsers)
+    ? [...new Set(cfg.deepseek.push.privateUsers.map(v => String(v).trim()).filter(Boolean))]
+    : []
+  cfg.deepseek.push.retryBaseSeconds = Math.max(10, Math.min(3600, Number(cfg.deepseek.push.retryBaseSeconds) || 180))
+  cfg.deepseek.push.maxRetries = Math.max(1, Math.min(20, Number(cfg.deepseek.push.maxRetries) || 5))
+
   return cfg
 }
 

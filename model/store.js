@@ -1,6 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { DATA_DIR } from './paths.js'
+import { MAX_PENDING_DELIVERIES, pruneTargetFromQueue } from './delivery.js'
 
 function ensureDataDir() {
   if (!fs.existsSync(DATA_DIR)) {
@@ -33,6 +34,8 @@ function writeJson(filename, data) {
 const DEFAULT_PUSH_STATE = {
   initialized: false,
   lastPollAt: null,
+  lastSuccessPollAt: null,
+  lastPollError: null,
   lastStatus: null,
   lastGlobalResetId: null,
   lastBankedResetId: null,
@@ -40,6 +43,8 @@ const DEFAULT_PUSH_STATE = {
   lastServiceIndicator: null,
   lastServiceLabel: null,
   pushedEventIds: [],
+  pendingDeliveries: [],
+  lastDeliverySummary: null,
   /** @type {Record<string, string>} 仅记录多 Bot 场景下各群最近触发的 botId，用于优先选 Bot 发送 */
   groupBots: {},
 }
@@ -49,32 +54,69 @@ const DEFAULT_QUOTAS = {
   users: {},
 }
 
-export const pushStateStore = {
-  get() {
-    const raw = readJson('push_state.json', DEFAULT_PUSH_STATE)
-    return {
-      ...DEFAULT_PUSH_STATE,
-      ...raw,
-      groupBots: raw?.groupBots && typeof raw.groupBots === 'object' ? raw.groupBots : {},
+export function createCodexPushStateStore(dataDir = DATA_DIR, filename = 'push_state.json') {
+  const readState = () => {
+    const fp = path.join(dataDir, filename)
+    if (!fs.existsSync(fp)) return structuredClone(DEFAULT_PUSH_STATE)
+    try {
+      const parsed = JSON.parse(fs.readFileSync(fp, 'utf8'))
+      return parsed && typeof parsed === 'object' ? parsed : structuredClone(DEFAULT_PUSH_STATE)
+    } catch {
+      return structuredClone(DEFAULT_PUSH_STATE)
     }
-  },
+  }
 
-  save(nextState) {
-    const current = this.get()
-    const merged = { ...current, ...nextState }
-    if (Array.isArray(merged.pushedEventIds) && merged.pushedEventIds.length > 200) {
-      merged.pushedEventIds = merged.pushedEventIds.slice(-200)
-    }
-    return writeJson('push_state.json', merged)
-  },
+  const writeState = data => {
+    if (!fs.existsSync(dataDir)) fs.mkdirSync(dataDir, { recursive: true })
+    const fp = path.join(dataDir, filename)
+    const tmp = `${fp}.${process.pid}.${Date.now()}.${Math.random().toString(16).slice(2, 6)}.tmp`
+    fs.writeFileSync(tmp, JSON.stringify(data, null, 2), 'utf8')
+    fs.renameSync(tmp, fp)
+    return data
+  }
 
-  rememberGroupBot(groupId, botId) {
-    if (groupId == null || botId == null) return
-    const current = this.get()
-    current.groupBots[String(groupId)] = String(botId)
-    writeJson('push_state.json', current)
-  },
+  return {
+    get() {
+      const raw = readState()
+      return {
+        ...DEFAULT_PUSH_STATE,
+        ...raw,
+        pendingDeliveries: Array.isArray(raw?.pendingDeliveries)
+          ? raw.pendingDeliveries.slice(-MAX_PENDING_DELIVERIES)
+          : [],
+        groupBots: raw?.groupBots && typeof raw.groupBots === 'object' ? { ...raw.groupBots } : {},
+      }
+    },
+
+    save(nextState) {
+      const current = this.get()
+      const merged = { ...current, ...nextState }
+      if (Array.isArray(merged.pushedEventIds) && merged.pushedEventIds.length > 200) {
+        merged.pushedEventIds = merged.pushedEventIds.slice(-200)
+      }
+      if (Array.isArray(merged.pendingDeliveries) && merged.pendingDeliveries.length > MAX_PENDING_DELIVERIES) {
+        merged.pendingDeliveries = merged.pendingDeliveries.slice(-MAX_PENDING_DELIVERIES)
+      }
+      return writeState(merged)
+    },
+
+    rememberGroupBot(groupId, botId) {
+      if (groupId == null || botId == null) return
+      const current = this.get()
+      current.groupBots[String(groupId)] = String(botId)
+      writeState(current)
+    },
+
+    removeTargetFromQueue(targetKey) {
+      const current = this.get()
+      const { nextQueue, changed } = pruneTargetFromQueue(current.pendingDeliveries, targetKey)
+      if (changed) this.save({ pendingDeliveries: nextQueue })
+      return changed
+    },
+  }
 }
+
+export const pushStateStore = createCodexPushStateStore()
 
 export const quotaStore = {
   getAll() {

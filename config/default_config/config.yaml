@@ -88,3 +88,37 @@ gemini:
     retryBaseSeconds: 180
     # 单目标单事件最大重试次数
     maxRetries: 5
+
+deepseek:
+  # 是否启用 DeepSeek 官方服务状态监控模块
+  enabled: true
+  api:
+    # DeepSeek 状态页基础地址（末尾不要带斜杠）
+    baseUrl: https://status.deepseek.com
+    # RSS 语言：zh | en
+    lang: zh
+    # 请求超时（毫秒）
+    timeoutMs: 12000
+    # 本地缓存秒数（最低 30 秒，默认 60 秒）
+    cacheSeconds: 60
+    # 可选独立 HTTP/HTTPS 代理（留空且 inheritProxy 为 true 时继承顶部 api.proxy）
+    proxy: ""
+    # 当 deepseek.api.proxy 留空时，是否继承顶部 api.proxy
+    inheritProxy: true
+  push:
+    # 是否启用 DeepSeek 独立定时轮询推送
+    enabled: true
+    # 轮询 Cron 表达式（默认每 10 分钟检查一次）
+    cron: "35 */10 * * * *"
+    # 是否推送新故障 / 性能下降 / 维护事故
+    notifyIncident: true
+    # 是否推送事故已恢复通知
+    notifyResolved: true
+    # DeepSeek 独立推送群列表（与群内 #ds订阅 / #ai订阅 ds 双向同步）
+    groups: []
+    # DeepSeek 独立私聊推送用户列表
+    privateUsers: []
+    # 发送失败重试初始退避秒数
+    retryBaseSeconds: 180
+    # 单目标单事件最大重试次数
+    maxRetries: 5

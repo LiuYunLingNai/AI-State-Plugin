@@ -1,11 +1,11 @@
 {
-  "name": "codex-reset-plugin",
-  "version": "1.0.0",
-  "description": "Yunzai-Bot plugin for Codex Reset Open API: status, reset history, event evidence, forecast, signals, auto push & personal /status quota tracker.",
+  "name": "ai-state-plugin",
+  "version": "1.1.0",
+  "description": "Yunzai-Bot plugin (AI-State-Plugin) for Codex Reset, Gemini Reset, OpenAI & DeepSeek official service status monitoring, unified overview & per-platform push notifications.",
   "author": "LiuYunLingNai",
   "repository": {
     "type": "git",
-    "url": "https://github.com/LiuYunLingNai/codex-reset-plugin.git"
+    "url": "https://github.com/LiuYunLingNai/AI-State-Plugin.git"
   },
   "type": "module",
   "main": "index.js",

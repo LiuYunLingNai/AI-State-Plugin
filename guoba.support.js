@@ -1,6 +1,8 @@
 import config from './model/config.js'
+import { PLUGIN_NAME } from './model/paths.js'
 import { clearApiCache } from './model/api.js'
 import { clearGeminiApiCache } from './model/gemini-api.js'
+import { clearDeepSeekApiCache } from './model/deepseek-api.js'
 
 function setNestedField(target, pathStr, value) {
   const parts = pathStr.split('.')
@@ -18,12 +20,12 @@ function setNestedField(target, pathStr, value) {
 export function supportGuoba() {
   return {
     pluginInfo: {
-      name: 'codex-reset-plugin',
-      title: 'Codex & Gemini Reset 监控助手',
-      description: '同时接入 codexreset.dev 与 geminireset.com：查询重置公告、历史与原始证据、独立群订阅推送及个人 /status 额度倒计时',
+      name: PLUGIN_NAME,
+      title: 'AI-State-Plugin（AI 状态与重置监控）',
+      description: '聚合监控 Codex Reset、Gemini Reset 公开重置公告及 OpenAI / DeepSeek 官方服务可用性，支持三平台分群独立订阅推送、个人 /status 额度倒计时与统一 #ai状态 面板',
       author: 'LiuYunLingNai',
       authorLink: 'https://github.com/LiuYunLingNai',
-      link: 'https://github.com/LiuYunLingNai/codex-reset-plugin',
+      link: 'https://github.com/LiuYunLingNai/AI-State-Plugin',
       isV3: true,
       isV2: false,
       showInMenu: 'auto',
@@ -285,6 +287,93 @@ export function supportGuoba() {
           bottomHelpMessage: '与群内 #gemini订阅 / #gemini关闭推送 双向同步，不继承 Codex 群列表',
           component: 'GSelectGroup',
         },
+        {
+          component: 'Divider',
+          label: 'DeepSeek 官方服务状态与事故推送（status.deepseek.com）',
+        },
+        {
+          field: 'deepseek.enabled',
+          label: '启用 DeepSeek 状态模块',
+          bottomHelpMessage: '关闭后不响应 #ds / #deepseek 指令且不执行 DeepSeek 轮询',
+          component: 'Switch',
+          componentProps: { checkedValue: true, unCheckedValue: false },
+        },
+        {
+          field: 'deepseek.api.baseUrl',
+          label: 'DeepSeek 状态页地址',
+          bottomHelpMessage: '默认 https://status.deepseek.com，末尾不要带斜杠',
+          component: 'Input',
+        },
+        {
+          field: 'deepseek.api.lang',
+          label: 'RSS 语言',
+          bottomHelpMessage: '官方 RSS 支持中文 (zh) 与英文 (en)',
+          component: 'Select',
+          componentProps: {
+            options: [
+              { label: '简体中文 (zh)', value: 'zh' },
+              { label: 'English (en)', value: 'en' },
+            ],
+          },
+        },
+        {
+          field: 'deepseek.api.cacheSeconds',
+          label: 'DeepSeek 缓存秒数',
+          bottomHelpMessage: '最低 30 秒，默认 60 秒',
+          component: 'InputNumber',
+          componentProps: { min: 30, max: 3600 },
+        },
+        {
+          field: 'deepseek.api.timeoutMs',
+          label: 'DeepSeek 请求超时（毫秒）',
+          component: 'InputNumber',
+          componentProps: { min: 3000, max: 60000 },
+        },
+        {
+          field: 'deepseek.api.proxy',
+          label: 'DeepSeek 独立代理',
+          bottomHelpMessage: '留空且开启“继承全局代理”时，复用上方 api.proxy',
+          component: 'Input',
+          componentProps: { placeholder: 'http://127.0.0.1:7890' },
+        },
+        {
+          field: 'deepseek.api.inheritProxy',
+          label: '留空时继承全局代理',
+          bottomHelpMessage: '开启后，当 DeepSeek 独立代理为空时自动使用上方 api.proxy',
+          component: 'Switch',
+          componentProps: { checkedValue: true, unCheckedValue: false },
+        },
+        {
+          field: 'deepseek.push.enabled',
+          label: '启用 DeepSeek 定时轮询推送',
+          bottomHelpMessage: '关闭后定时任务不会发送 DeepSeek 事故/恢复播报',
+          component: 'Switch',
+          componentProps: { checkedValue: true, unCheckedValue: false },
+        },
+        {
+          field: 'deepseek.push.cron',
+          label: 'DeepSeek 轮询 Cron',
+          bottomHelpMessage: '建议每 5~15 分钟一次，默认 35 */10 * * * *（修改后需重启）',
+          component: 'Input',
+        },
+        {
+          field: 'deepseek.push.notifyIncident',
+          label: '推送新故障与异常状态',
+          component: 'Switch',
+          componentProps: { checkedValue: true, unCheckedValue: false },
+        },
+        {
+          field: 'deepseek.push.notifyResolved',
+          label: '推送故障恢复通知',
+          component: 'Switch',
+          componentProps: { checkedValue: true, unCheckedValue: false },
+        },
+        {
+          field: 'deepseek.push.groups',
+          label: 'DeepSeek 推送群列表',
+          bottomHelpMessage: '与群内 #ds订阅 / #ai订阅 deepseek 双向同步，独立于 Codex 与 Gemini',
+          component: 'GSelectGroup',
+        },
       ],
 
       getConfigData() {
@@ -297,13 +386,14 @@ export function supportGuoba() {
           for (const [key, val] of Object.entries(data || {})) {
             if (key.includes('.')) {
               setNestedField(patch, key, val)
-            } else if (['api', 'display', 'push', 'gemini'].includes(key) && val && typeof val === 'object') {
+            } else if (['api', 'display', 'push', 'gemini', 'deepseek'].includes(key) && val && typeof val === 'object') {
               patch[key] = val
             }
           }
           config.save(patch)
           clearApiCache()
           clearGeminiApiCache()
+          clearDeepSeekApiCache()
           return Result.ok({}, '保存成功，配置已立即生效（修改 Cron 需重启）')
         } catch (err) {
           return Result.error(`保存失败：${err.message}`)

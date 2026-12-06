@@ -49,13 +49,24 @@ export function parseResetTime(fragment, now = new Date(), { maxHorizonDays = 10
   const text = String(fragment).trim()
   if (!text) return null
 
+  // 0) 完整带时区偏移或紧邻数字 Z 的 ISO 8601 字符串（如 2026-12-07T09:00:00Z / +08:00）
+  const isoMatch = text.match(/(\d{4}-\d{2}-\d{2}[T\s]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2}))/i)
+  if (isoMatch) {
+    const isoStr = isoMatch[1].replace(' ', 'T')
+    const ms = Date.parse(isoStr)
+    if (!Number.isNaN(ms)) {
+      return { resetAt: new Date(ms).toISOString(), inferredDate: false, raw: text }
+    }
+  }
+
   const hasExplicitDate =
-    /\d{4}[-/]\d{1,2}[-/]\d{1,2}/.test(text) ||
+    /\d{4}[-/.]\d{1,2}[-/.]\d{1,2}/.test(text) ||
+    /(?:^|[^\d])\d{1,2}[/-]\d{1,2}(?:[^\d]|$)/.test(text) ||
     /\d{1,2}\s*月\s*\d{1,2}\s*[日号]?/.test(text) ||
     /\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\s+\d{1,2}\b/i.test(text) ||
     /\b\d{1,2}\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\b/i.test(text)
 
-  const isUtc = /\b(?:utc|gmt|z)\b/i.test(text)
+  const isUtc = /(?:(?:\b(?:utc|gmt)\b)|(?:\d\s*z\b))/i.test(text)
 
   // 1) 相对倒计时，例如 "in 2h 15m", "3d 14h", "3天14小时"
   if (!hasExplicitDate && !/\d{1,2}:\d{2}/.test(text)) {
@@ -78,6 +89,27 @@ export function parseResetTime(fragment, now = new Date(), { maxHorizonDays = 10
       : new Date(Number(ymd[1]), Number(ymd[2]) - 1, Number(ymd[3]), clk.hour, clk.minute)
     if (!Number.isNaN(dt.getTime())) {
       return { resetAt: dt.toISOString(), inferredDate: false, raw: text }
+    }
+  }
+
+  // 2.5) 无年份 MM/DD 或 MM-DD（如 "12/07 09:00" 或 "12-07 09:00 UTC"）
+  const mdSlash = text.match(/(?:^|[^\d])(\d{1,2})[/-](\d{1,2})(?=$|[^\d])/)
+  if (mdSlash) {
+    const monthNum = Number(mdSlash[1])
+    const dayNum = Number(mdSlash[2])
+    if (monthNum >= 1 && monthNum <= 12 && dayNum >= 1 && dayNum <= 31) {
+      const clk = parseClockTime(text) || { hour: 0, minute: 0 }
+      let dt = isUtc
+        ? new Date(Date.UTC(now.getUTCFullYear(), monthNum - 1, dayNum, clk.hour, clk.minute))
+        : new Date(now.getFullYear(), monthNum - 1, dayNum, clk.hour, clk.minute)
+      if (dt.getTime() < now.getTime() - 12 * 3600000) {
+        dt = isUtc
+          ? new Date(Date.UTC(now.getUTCFullYear() + 1, monthNum - 1, dayNum, clk.hour, clk.minute))
+          : new Date(now.getFullYear() + 1, monthNum - 1, dayNum, clk.hour, clk.minute)
+      }
+      if (!Number.isNaN(dt.getTime())) {
+        return { resetAt: dt.toISOString(), inferredDate: false, raw: text }
+      }
     }
   }
 

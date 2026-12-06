@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="{{theme || 'clarity'}}">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="stylesheet" href="{{cssHref}}" />
+</head>
+<body>
+  <div id="container" style="zoom: {{renderScale || 1.4}};">
+    <div class="page">
+      <div class="doc-header">
+        <div>
+          <div class="doc-title">AI 状态与重置总览</div>
+          <div class="doc-sub">Codex Reset · Gemini Reset · OpenAI &amp; DeepSeek 官方服务可用性</div>
+        </div>
+        <div class="doc-meta">
+          <div>生成时间 <strong class="mono">{{renderedAt}}</strong></div>
+          <div>时区 <span class="mono">{{timezone}}</span></div>
+        </div>
+      </div>
+
+      <div class="page-body">
+        <!-- 顶部三格速览条 -->
+        <div class="overview-strip">
+          <div class="overview-tile tone-{{if codex.ok}}{{codex.statusTone}}{{else}}red{{/if}}">
+            <div class="overview-tile-top">
+              <span class="overview-tile-name">CODEX RESET</span>
+              <span class="status-dot tone-{{if codex.ok}}{{codex.statusTone}}{{else}}red{{/if}}"></span>
+            </div>
+            <div class="overview-tile-val">{{if codex.ok}}{{codex.statusLabel}}{{else}}数据获取失败{{/if}}</div>
+            <div class="overview-tile-sub">
+              {{if codex.ok}}24h {{codex.p24}} · 48h {{codex.p48}}{{else}}{{codex.error}}{{/if}}
+            </div>
+          </div>
+
+          <div class="overview-tile tone-{{if !gemini.enabled}}slate{{else if gemini.ok}}{{gemini.headlineTone}}{{else}}red{{/if}}">
+            <div class="overview-tile-top">
+              <span class="overview-tile-name">GEMINI RESET</span>
+              <span class="status-dot tone-{{if !gemini.enabled}}slate{{else if gemini.ok}}{{gemini.headlineTone}}{{else}}red{{/if}}"></span>
+            </div>
+            <div class="overview-tile-val">
+              {{if !gemini.enabled}}模块已关闭{{else if gemini.ok}}{{gemini.shortHeadline || gemini.headline}}{{else}}数据获取失败{{/if}}
+            </div>
+            <div class="overview-tile-sub">
+              {{if !gemini.enabled}}可在配置中开启{{else if gemini.ok}}追踪源：{{gemini.monitor.label}}{{else}}{{gemini.error}}{{/if}}
+            </div>
+          </div>
+
+          <div class="overview-tile tone-{{if !deepseek.enabled}}slate{{else if deepseek.ok}}{{deepseek.overallTone}}{{else}}red{{/if}}">
+            <div class="overview-tile-top">
+              <span class="overview-tile-name">DEEPSEEK 服务</span>
+              <span class="status-dot tone-{{if !deepseek.enabled}}slate{{else if deepseek.ok}}{{deepseek.overallTone}}{{else}}red{{/if}}"></span>
+            </div>
+            <div class="overview-tile-val">
+              {{if !deepseek.enabled}}模块已关闭{{else if deepseek.ok}}{{deepseek.overallLabel}}{{else}}数据获取失败{{/if}}
+            </div>
+            <div class="overview-tile-sub">
+              {{if !deepseek.enabled}}可在配置中开启{{else if deepseek.ok}}{{if deepseek.componentTotalCount}}组件 {{deepseek.componentOnlineCount}}/{{deepseek.componentTotalCount}} 正常{{else}}RSS 共 {{deepseek.totalIncidents}} 条记录{{/if}}{{else}}{{deepseek.error}}{{/if}}
+            </div>
+          </div>
+        </div>
+
+        <!-- 区块一：公开额度重置追踪 -->
+        <div class="section first">
+          <div class="sec-head">
+            <span class="sec-title">一、公开额度重置追踪</span>
+            <span class="sec-note">仅反映公开重置公告，不代表个人账户实际额度状态</span>
+          </div>
+
+          <div class="split-2 even">
+            <!-- Codex Reset 卡片 -->
+            <div class="split-col tint-{{if codex.ok}}{{codex.statusTone}}{{else}}red{{/if}}">
+              <div class="col-head">
+                <span class="col-label">Codex Reset</span>
+                <span class="tag tone-{{if codex.ok}}{{codex.statusTone}}{{else}}red{{/if}}">
+                  {{if codex.ok}}{{codex.statusLabel}}{{else}}拉取失败{{/if}}
+                </span>
+              </div>
+              {{if codex.ok}}
+                {{if codex.globalEv}}
+                  <div class="big-time mono" style="font-size:18px;">{{codex.globalEv.timeText}}</div>
+                  <div class="meta-line">最近全局重置{{if codex.globalEvRel}}（{{codex.globalEvRel}}）{{/if}} · {{codex.globalEv.statusLabel}}</div>
+                {{else}}
+                  <div class="meta-line">暂无最新全局重置记录</div>
+                {{/if}}
+                {{if codex.bankedEv}}
+                  <div class="meta-line">最近备用重置：<span class="mono">{{codex.bankedEv.timeText}}</span></div>
+                {{/if}}
+                <div class="mini-kv-row">
+                  <div class="mini-kv">
+                    <div class="mini-kv-label">24h 重置预测</div>
+                    <div class="mini-kv-val mono">{{codex.p24Text}}</div>
+                  </div>
+                  <div class="mini-kv">
+                    <div class="mini-kv-label">48h 重置预测</div>
+                    <div class="mini-kv-val mono">{{codex.p48Text}}</div>
+                  </div>
+                </div>
+              {{else}}
+                <div class="meta-line" style="margin-top:6px;">获取 Codex 数据失败：{{codex.error}}</div>
+              {{/if}}
+            </div>
+
+            <!-- Gemini Reset 卡片 -->
+            <div class="split-col tint-{{if !gemini.enabled}}slate{{else if gemini.ok}}{{gemini.headlineTone}}{{else}}red{{/if}}">
+              <div class="col-head">
+                <span class="col-label">Gemini Reset</span>
+                <span class="tag tone-{{if !gemini.enabled}}slate{{else if gemini.ok}}{{gemini.monitor.tone}}{{else}}red{{/if}}">
+                  {{if !gemini.enabled}}已关闭{{else if gemini.ok}}{{gemini.monitor.label}}{{else}}拉取失败{{/if}}
+                </span>
+              </div>
+              {{if !gemini.enabled}}
+                <div class="meta-line" style="margin-top:6px;">Gemini Reset 模块已在配置中关闭。</div>
+              {{else if gemini.ok}}
+                {{if gemini.lastReset}}
+                  <div class="big-time mono" style="font-size:18px;">{{gemini.lastReset.postedAtText}}</div>
+                  <div class="meta-line">最近公开重置{{if gemini.lastReset.postedAtRel}}（{{gemini.lastReset.postedAtRel}}）{{/if}} · {{gemini.lastReset.models}}</div>
+                {{else}}
+                  <div class="meta-line">暂无最新公开重置记录</div>
+                {{/if}}
+                <div class="meta-line">
+                  待兑现预告：<strong>{{gemini.pendingPromises.length}} 条</strong>{{if gemini.pendingPromises.length}}（{{gemini.pendingPromises[0].title}}）{{/if}}
+                </div>
+                {{if gemini.stats}}
+                <div class="mini-kv-row">
+                  <div class="mini-kv">
+                    <div class="mini-kv-label">历史中位间隔</div>
+                    <div class="mini-kv-val mono">{{gemini.stats.medianGap}}</div>
+                  </div>
+                  <div class="mini-kv">
+                    <div class="mini-kv-label">近 30 天 / 累计</div>
+                    <div class="mini-kv-val mono">{{gemini.stats.last30Days}} / {{gemini.stats.resets}} 次</div>
+                  </div>
+                </div>
+                {{/if}}
+              {{else}}
+                <div class="meta-line" style="margin-top:6px;">获取 Gemini 数据失败：{{gemini.error}}</div>
+              {{/if}}
+            </div>
+          </div>
+        </div>
+
+        <!-- 区块二：官方服务可用性状态 -->
+        <div class="section last">
+          <div class="sec-head">
+            <span class="sec-title">二、官方服务可用性与事故状态</span>
+            <span class="sec-note">反映平台官方接口与服务可用性，与额度重置独立</span>
+          </div>
+
+          <div class="split-2" style="grid-template-columns: 0.72fr 1.28fr;">
+            <!-- OpenAI Status -->
+            <div class="split-col tint-{{if openaiService.ok}}{{openaiService.tone}}{{else}}slate{{/if}}">
+              <div class="col-head">
+                <span class="col-label">OpenAI 官方服务</span>
+                <span class="tag tone-{{openaiService.tone}}">{{openaiService.label}}</span>
+              </div>
+              {{if openaiService.ok}}
+                <div class="meta-line" style="margin-top:2px;color:var(--ink);">
+                  上游状态：<strong>{{openaiService.rawLabel}}</strong>
+                </div>
+                <div class="meta-line">更新时间：<span class="mono">{{openaiService.updatedAtText}}</span></div>
+                <div class="meta-line" style="margin-top:auto;padding-top:8px;">来源：status.openai.com</div>
+              {{else}}
+                <div class="meta-line">跟随 Codex 接口获取，当前暂不可用。</div>
+              {{/if}}
+            </div>
+
+            <!-- DeepSeek Status -->
+            <div class="split-col tint-{{if !deepseek.enabled}}slate{{else if deepseek.ok}}{{deepseek.overallTone}}{{else}}red{{/if}}">
+              <div class="col-head">
+                <span class="col-label">DeepSeek 官方服务</span>
+                <span class="tag tone-{{if !deepseek.enabled}}slate{{else if deepseek.ok}}{{deepseek.overallTone}}{{else}}red{{/if}}">
+                  {{if !deepseek.enabled}}已关闭{{else if deepseek.ok}}{{deepseek.overallLabel}}{{else}}拉取失败{{/if}}
+                </span>
+              </div>
+              {{if !deepseek.enabled}}
+                <div class="meta-line">DeepSeek 状态模块已在配置中关闭。</div>
+              {{else if deepseek.ok}}
+                {{if deepseek.components.length}}
+                  <div class="comp-pill-grid">
+                    {{each deepseek.components c}}
+                      <span class="comp-pill tone-{{c.tone}}">
+                        <span class="status-dot tone-{{c.tone}}" style="width:7px;height:7px;"></span>
+                        <span>{{c.name}}</span>
+                      </span>
+                    {{/each}}
+                  </div>
+                {{/if}}
+                {{if deepseek.activeIncidents.length}}
+                  <div class="citation" style="margin-top:10px;border-left-color:var(--red);">
+                    <strong>进行中异常：</strong>[{{deepseek.activeIncidents[0].statusLabel}}] {{deepseek.activeIncidents[0].title}}
+                  </div>
+                {{else if deepseek.latestIncident}}
+                  <div class="meta-line" style="margin-top:10px;">
+                    最近事故：<span class="tag tone-{{deepseek.latestIncident.statusTone}}" style="padding:0 6px;font-size:11px;">{{deepseek.latestIncident.statusLabel}}</span>
+                    <strong>{{deepseek.latestIncident.title}}</strong>
+                    <span class="mono">（{{deepseek.latestIncident.publishedAtRel || deepseek.latestIncident.publishedAtText}}）</span>
+                  </div>
+                {{/if}}
+              {{else}}
+                <div class="meta-line">获取 DeepSeek 状态失败：{{deepseek.error}}</div>
+              {{/if}}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="doc-footer">
+        <span>单平台详情：<strong>#codex</strong> · <strong>#gemini</strong> · <strong>#ds</strong></span>
+        <span>统一管理：<strong>#ai订阅</strong> · <strong>#ai推送状态</strong> · <strong>#ai帮助</strong></span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

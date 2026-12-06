@@ -2,16 +2,16 @@ import plugin from '../../../lib/plugins/plugin.js'
 import config from '../model/config.js'
 import { PLUGIN_NAME } from '../model/paths.js'
 
-export default class CodexUpdate extends plugin {
+export default class AiStateUpdate extends plugin {
   constructor() {
     super({
-      name: 'CodexReset-插件更新',
-      dsc: '更新 Codex Reset 插件与查看更新日志',
+      name: 'AI-State-插件更新',
+      dsc: '更新 AI-State-Plugin 插件与查看更新日志',
       event: 'message',
       priority: 500,
       rule: [
         {
-          reg: /^#?(?:codex|cx)\s*(?:插件)?\s*(强制)?更新(日志)?$/i,
+          reg: /^#?(?:codex|cx|ai(?:状态|\s*state)?)\s*(?:插件)?\s*(强制)?更新(日志)?$/i,
           fnc: 'updatePlugin',
         },
       ],

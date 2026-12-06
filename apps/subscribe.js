@@ -101,7 +101,8 @@ export default class CodexSubscribe extends plugin {
     const currentGroups = config.get().push.groups || []
     const nextGroups = currentGroups.filter(id => String(id) !== gid)
     const cfg = config.save({ push: { groups: nextGroups } })
-    await e.reply('已关闭本群 Codex Reset 自动推送（已从配置文件移除）。', Boolean(cfg.display.replyQuote))
+    pushStateStore.removeTargetFromQueue(`group:${gid}`)
+    await e.reply('已关闭本群 Codex Reset 自动推送（已从配置文件移除并清理待重试队列）。', Boolean(cfg.display.replyQuote))
     return true
   }
 

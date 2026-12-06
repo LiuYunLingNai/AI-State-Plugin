@@ -9,6 +9,22 @@ import {
 } from '../model/formatter.js'
 import { replyCard } from '../model/render.js'
 
+const recentCodexHistoryContext = new Map()
+const MAX_CODEX_HISTORY_CONTEXTS = 100
+
+function getSessionKey(e) {
+  return e.isGroup ? `group:${e.group_id}` : `user:${e.user_id}`
+}
+
+function saveCodexHistoryContext(e, events) {
+  const key = getSessionKey(e)
+  if (recentCodexHistoryContext.size >= MAX_CODEX_HISTORY_CONTEXTS && !recentCodexHistoryContext.has(key)) {
+    const oldest = recentCodexHistoryContext.keys().next().value
+    if (oldest) recentCodexHistoryContext.delete(oldest)
+  }
+  recentCodexHistoryContext.set(key, { events, savedAt: Date.now() })
+}
+
 function parseHistoryArgs(rawArgs = '') {
   const tokens = String(rawArgs).trim().split(/\s+/).filter(Boolean)
   let type = ''
@@ -63,6 +79,7 @@ export default class CodexHistory extends plugin {
       const cfg = config.get()
       const { data, fromCache } = await getHistory({ type, force })
       const allEvents = Array.isArray(data?.events) ? data.events : []
+      saveCodexHistoryContext(e, allEvents)
       const pageSize = cfg.display.historyPageSize || 8
       const totalCount = allEvents.length
       const totalPages = Math.max(1, Math.ceil(totalCount / pageSize))
@@ -100,13 +117,17 @@ export default class CodexHistory extends plugin {
     }
 
     try {
-      // 支持按历史列表序号（如 1、2、3）快速定位事件 ID
+      // 支持按本会话最近一次（含筛选）历史列表序号定位事件 ID
       if (/^\d{1,3}$/.test(targetId)) {
         const idx = Number(targetId)
-        const { data: hist } = await getHistory()
-        const events = Array.isArray(hist?.events) ? hist.events : []
+        const ctx = recentCodexHistoryContext.get(getSessionKey(e))
+        let events = ctx?.events
+        if (!Array.isArray(events) || !events.length) {
+          const { data: hist } = await getHistory()
+          events = Array.isArray(hist?.events) ? hist.events : []
+        }
         if (idx < 1 || idx > events.length) {
-          await e.reply(`未找到第 #${idx} 条记录（当前共收录 ${events.length} 条）。`)
+          await e.reply(`未找到第 #${idx} 条记录（当前列表共 ${events.length} 条）。`)
           return true
         }
         targetId = events[idx - 1].id
@@ -127,3 +148,5 @@ export default class CodexHistory extends plugin {
     return true
   }
 }
+
+export { recentCodexHistoryContext }

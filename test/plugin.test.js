@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
 import template from 'art-template'
-import { HTML_DIR } from '../model/paths.js'
+import { HTML_DIR, PLUGIN_NAME } from '../model/paths.js'
 import config from '../model/config.js'
 import {
   buildEventText,
@@ -36,10 +36,10 @@ globalThis.logger ??= {
   debug() {},
 }
 
-test('入口 index.js 正确加载全部 8 个 apps 且正则合法', async () => {
+test('入口 index.js 正确加载全部 10 个 apps 且正则合法', async () => {
   const { apps } = await import('../index.js')
   const keys = Object.keys(apps).sort()
-  assert.deepEqual(keys, ['forecast', 'gemini', 'help', 'history', 'quota', 'status', 'subscribe', 'update'])
+  assert.deepEqual(keys, ['aggregate', 'deepseek', 'forecast', 'gemini', 'help', 'history', 'quota', 'status', 'subscribe', 'update'])
 
   for (const [key, AppClass] of Object.entries(apps)) {
     const instance = new AppClass()
@@ -92,19 +92,55 @@ test('入口 index.js 正确加载全部 8 个 apps 且正则合法', async () =
   // 裸词不误触发
   assert.deepEqual(matchCmd('gemini'), [])
   assert.deepEqual(matchCmd('gm'), [])
+  assert.deepEqual(matchCmd('ds'), [])
+  assert.deepEqual(matchCmd('deepseek'), [])
+  assert.deepEqual(matchCmd('ai'), [])
+  assert.deepEqual(matchCmd('#ai 帮我写代码'), [])
+
+  // 验证 DeepSeek 指令无冲突
+  assert.deepEqual(matchCmd('#ds'), ['deepseek.showStatus'])
+  assert.deepEqual(matchCmd('#DeepSeek 刷新'), ['deepseek.showStatus'])
+  assert.deepEqual(matchCmd('#ds状态'), ['deepseek.showStatus'])
+  assert.deepEqual(matchCmd('#deepseek历史 异常 2'), ['deepseek.showHistory'])
+  assert.deepEqual(matchCmd('#ds详情 1'), ['deepseek.showDetail'])
+  assert.deepEqual(matchCmd('#ds订阅'), ['deepseek.enableGroupPush'])
+  assert.deepEqual(matchCmd('#deepseek关闭推送'), ['deepseek.disableGroupPush'])
+  assert.deepEqual(matchCmd('#ds推送状态'), ['deepseek.showPushStatus'])
+  assert.deepEqual(matchCmd('#ds立即检查'), ['deepseek.manualCheck'])
+  assert.deepEqual(matchCmd('#ds帮助'), ['deepseek.showHelp'])
+
+  // 验证统一聚合指令无冲突
+  assert.deepEqual(matchCmd('#ai状态'), ['aggregate.showOverview'])
+  assert.deepEqual(matchCmd('#模型状态 刷新'), ['aggregate.showOverview'])
+  assert.deepEqual(matchCmd('#ai总览'), ['aggregate.showOverview'])
+  assert.deepEqual(matchCmd('#ai订阅'), ['aggregate.enableGroupPush'])
+  assert.deepEqual(matchCmd('#ai订阅 codex ds'), ['aggregate.enableGroupPush'])
+  assert.deepEqual(matchCmd('#ai关闭推送 deepseek'), ['aggregate.disableGroupPush'])
+  assert.deepEqual(matchCmd('#ai推送状态'), ['aggregate.showPushStatus'])
+  assert.deepEqual(matchCmd('#ai立即检查 all'), ['aggregate.manualCheck'])
+  assert.deepEqual(matchCmd('#ai帮助'), ['aggregate.showHelp'])
+  assert.deepEqual(matchCmd('#ai更新'), ['update.updatePlugin'])
+  assert.deepEqual(matchCmd('#ai强制更新'), ['update.updatePlugin'])
+  assert.deepEqual(matchCmd('#ai更新日志'), ['update.updatePlugin'])
+  assert.deepEqual(matchCmd('#aiState更新'), ['update.updatePlugin'])
 })
 
 test('锅巴面板支持配置读写与结构完整', () => {
   const guoba = supportGuoba()
-  assert.equal(guoba.pluginInfo.name, 'codex-reset-plugin')
-  assert.ok(Array.isArray(guoba.configInfo.schemas) && guoba.configInfo.schemas.length >= 20)
+  assert.equal(guoba.pluginInfo.name, PLUGIN_NAME)
+  assert.equal(PLUGIN_NAME, 'AI-State-Plugin')
+  assert.ok(Array.isArray(guoba.configInfo.schemas) && guoba.configInfo.schemas.length >= 30)
   const fields = new Set(guoba.configInfo.schemas.map(s => s.field).filter(Boolean))
   assert.ok(fields.has('gemini.enabled'))
   assert.ok(fields.has('gemini.api.baseUrl'))
   assert.ok(fields.has('gemini.push.groups'))
+  assert.ok(fields.has('deepseek.enabled'))
+  assert.ok(fields.has('deepseek.api.baseUrl'))
+  assert.ok(fields.has('deepseek.push.groups'))
   const cfg = guoba.configInfo.getConfigData()
   assert.equal(cfg.api.baseUrl, 'https://codexreset.dev')
   assert.equal(cfg.gemini.api.baseUrl, 'https://geminireset.com')
+  assert.equal(cfg.deepseek.api.baseUrl, 'https://status.deepseek.com')
   assert.ok(cfg.api.cacheSeconds >= 30)
 })
 

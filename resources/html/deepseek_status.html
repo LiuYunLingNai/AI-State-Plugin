@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="{{theme || 'clarity'}}">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="stylesheet" href="{{cssHref}}" />
+</head>
+<body>
+  <div id="container" style="zoom: {{renderScale || 1.4}};">
+    <div class="page">
+      <div class="doc-header">
+        <div>
+          <div class="doc-title">DeepSeek 服务状态</div>
+          <div class="doc-sub">官方状态页与 RSS 事故追踪 · status.deepseek.com</div>
+        </div>
+        <div class="doc-meta">
+          <div>生成时间 <strong class="mono">{{renderedAt}}</strong></div>
+          <div>{{if fromCache}}缓存{{else}}实时{{/if}} · RSS 更新 <span class="mono">{{lastBuildDateText}}</span></div>
+        </div>
+      </div>
+
+      <div class="page-body">
+        <div class="verdict-row tone-{{overallTone}}">
+          <div class="verdict-main">
+            <div class="verdict-status">
+              <span class="status-dot tone-{{overallTone}}"></span>
+              <span class="verdict-text">{{overallLabel}}</span>
+            </div>
+            <div class="verdict-desc">{{overallDesc}}</div>
+          </div>
+          <div class="verdict-side">
+            <div class="side-label">核心服务组件</div>
+            <div class="side-value tone-{{overallTone}}">
+              <span class="status-dot tone-{{overallTone}}"></span>
+              <span class="mono">{{if componentTotalCount}}{{componentOnlineCount}} / {{componentTotalCount}} 正常{{else}}RSS 模式{{/if}}</span>
+            </div>
+            <div class="side-sub">
+              进行中异常 <strong class="mono">{{activeIncidents.length}}</strong> 起
+            </div>
+          </div>
+        </div>
+
+        {{if components.length}}
+        <div class="section first">
+          <div class="sec-head">
+            <span class="sec-title">官方核心组件状态</span>
+            <span class="sec-note">实时采集自 status.deepseek.com 首页组件列表</span>
+          </div>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>服务组件</th>
+                <th>当前状态</th>
+                <th>官方全称</th>
+              </tr>
+            </thead>
+            <tbody>
+              {{each components c}}
+                <tr>
+                  <td class="col-name">{{c.name}}</td>
+                  <td class="col-state">
+                    <span class="state-inline tone-{{c.tone}}">
+                      <span class="status-dot tone-{{c.tone}}" style="width:7px;height:7px;"></span>{{c.statusLabel}}
+                    </span>
+                  </td>
+                  <td style="color:var(--ink-3);font-size:12px;">{{c.fullName}}</td>
+                </tr>
+              {{/each}}
+            </tbody>
+          </table>
+        </div>
+        {{/if}}
+
+        <div class="section {{if !components.length}}first {{/if}}last">
+          <div class="sec-head">
+            <span class="sec-title">近期事故与恢复记录</span>
+            <span class="sec-note">RSS 共 {{totalIncidents}} 条 · 发 <strong class="mono">#ds详情 &lt;序号&gt;</strong> 看完整说明</span>
+          </div>
+          {{if recentIncidents.length}}
+            {{each recentIncidents inc}}
+              <div class="ledger-row">
+                <div>
+                  <div class="ledger-time mono">{{inc.publishedAtText}}</div>
+                  <div class="ledger-rel">{{inc.publishedAtRel}}</div>
+                </div>
+                <div style="min-width:0;">
+                  <div class="ledger-head">
+                    <span class="ledger-idx mono">#{{inc.index}}</span>
+                    <span class="tag tone-{{inc.statusTone}}">{{inc.statusLabel}}</span>
+                    <span class="ledger-title">{{inc.title}}</span>
+                  </div>
+                  <div class="ledger-meta">
+                    影响组件：{{inc.componentsText}}{{if inc.incidentId}} · <span class="mono">ID {{inc.incidentId}}</span>{{/if}}
+                  </div>
+                  {{if inc.summaryCard}}
+                    <div class="ledger-quote tone-{{inc.statusTone}}">{{inc.summaryCard}}</div>
+                  {{/if}}
+                </div>
+              </div>
+            {{/each}}
+          {{else}}
+            <div class="meta-line">当前 RSS 暂无近期事故记录。</div>
+          {{/if}}
+        </div>
+      </div>
+
+      <div class="doc-footer">
+        <span>数据来源 status.deepseek.com（服务可用性与故障，非个人账号额度）</span>
+        <span><strong>#ds历史</strong> · <strong>#ds订阅</strong> · <strong>#ai状态</strong></span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

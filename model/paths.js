@@ -3,8 +3,8 @@ import { fileURLToPath } from 'node:url'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
-export const PLUGIN_NAME = 'codex-reset-plugin'
 export const PLUGIN_ROOT = path.resolve(__dirname, '..')
+export const PLUGIN_NAME = path.basename(PLUGIN_ROOT)
 export const APPS_DIR = path.join(PLUGIN_ROOT, 'apps')
 export const CONFIG_DIR = path.join(PLUGIN_ROOT, 'config')
 export const DEFAULT_CONFIG_FILE = path.join(CONFIG_DIR, 'default_config', 'config.yaml')

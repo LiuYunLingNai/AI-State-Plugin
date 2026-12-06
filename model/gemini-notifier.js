@@ -1,6 +1,6 @@
 import config from './config.js'
 import { getGeminiFeed, getGeminiHealth, getGeminiStatus } from './gemini-api.js'
-import geminiPushStateStore, { MAX_PENDING_DELIVERIES } from './gemini-store.js'
+import geminiPushStateStore from './gemini-store.js'
 import { formatTime } from './formatter.js'
 import {
   buildGeminiPushText,
@@ -10,25 +10,17 @@ import {
   normalizePendingPromise,
   truncateForCard,
 } from './gemini-formatter.js'
+import {
+  buildTargetList,
+  countPendingTargets,
+  isAdapterSendSuccess,
+  processDeliveryQueue,
+  syncAndEnqueueDeliveries,
+} from './delivery.js'
 import { renderTemplate } from './render.js'
 import { PLUGIN_NAME } from './paths.js'
 
-/**
- * 严谨判定各云崽适配器（TRSS / ICQQ / OneBot / Lagrange / QQBot / DingTalk）sendMsg 返回值是否成功
- */
-export function isAdapterSendSuccess(raw) {
-  if (raw === false || raw === null || raw === undefined) return false
-  if (Array.isArray(raw)) {
-    return raw.length > 0 && raw.every(item => isAdapterSendSuccess(item))
-  }
-  if (typeof raw === 'object') {
-    if (raw.error) return false
-    if (raw.ok === false) return false
-    if (raw.status === 'failed' || raw.status === 'error') return false
-    if (typeof raw.retcode === 'number' && raw.retcode !== 0) return false
-  }
-  return true
-}
+export { isAdapterSendSuccess }
 
 function buildResetNotification(ev) {
   const fulfillsNote = ev.fulfills ? ` · 对应预告 ${ev.fulfills}` : ''
@@ -197,95 +189,11 @@ export function getGeminiPushTargets(cfgOverride, store = geminiPushStateStore) 
   const cfg = cfgOverride || config.get()
   const gPush = cfg.gemini?.push || {}
   const groupBots = store.get().groupBots || {}
-
-  const groups = [...new Set((gPush.groups || []).map(gid => String(gid).trim()).filter(Boolean))].map(groupId => ({
-    targetKey: `group:${groupId}`,
-    type: 'group',
-    id: groupId,
-    botId: groupBots[groupId] || null,
-  }))
-
-  const privateUsers = [...new Set((gPush.privateUsers || []).map(uid => String(uid).trim()).filter(Boolean))].map(userId => ({
-    targetKey: `private:${userId}`,
-    type: 'private',
-    id: userId,
-    botId: null,
-  }))
-
-  return { groups, privateUsers, all: [...groups, ...privateUsers] }
-}
-
-function resolveGroupSender(groupId, preferredBotId, Bot = globalThis.Bot) {
-  if (!Bot) return null
-  const tryPick = bot => {
-    if (!bot || typeof bot.pickGroup !== 'function') return null
-    const idCandidates = /^\d+$/.test(groupId) ? [Number(groupId), groupId] : [groupId]
-    for (const id of idCandidates) {
-      try {
-        if (bot.gl instanceof Map && !bot.gl.has(id) && !bot.gl.has(String(id))) continue
-        const group = bot.pickGroup(id)
-        if (group && typeof group.sendMsg === 'function') return group
-      } catch {}
-    }
-    return null
-  }
-
-  if (preferredBotId && Bot[preferredBotId]) {
-    const g = tryPick(Bot[preferredBotId])
-    if (g) return g
-  }
-  if (Array.isArray(Bot.uin)) {
-    for (const uin of Bot.uin) {
-      const g = tryPick(Bot[uin])
-      if (g) return g
-    }
-  }
-  try {
-    const id = /^\d+$/.test(groupId) ? Number(groupId) : groupId
-    const fallback = Bot.pickGroup?.(id)
-    if (fallback && typeof fallback.sendMsg === 'function') return fallback
-  } catch {}
-  return null
-}
-
-function resolveFriendSender(userId, Bot = globalThis.Bot) {
-  if (!Bot) return null
-  const id = /^\d+$/.test(userId) ? Number(userId) : userId
-  if (Array.isArray(Bot.uin)) {
-    for (const uin of Bot.uin) {
-      const bot = Bot[uin]
-      if (!bot || typeof bot.pickFriend !== 'function') continue
-      try {
-        if (bot.fl instanceof Map && !bot.fl.has(id) && !bot.fl.has(String(id))) continue
-        const f = bot.pickFriend(id)
-        if (f && typeof f.sendMsg === 'function') return f
-      } catch {}
-    }
-  }
-  try {
-    const fallback = Bot.pickFriend?.(id)
-    if (fallback && typeof fallback.sendMsg === 'function') return fallback
-  } catch {}
-  return null
-}
-
-async function sendToTarget(target, payload, Bot = globalThis.Bot) {
-  const sender = target.type === 'group'
-    ? resolveGroupSender(target.id, target.botId, Bot)
-    : resolveFriendSender(target.id, Bot)
-
-  if (!sender) {
-    return { ok: false, error: `未找到可用 Bot 实例（${target.targetKey}）` }
-  }
-  try {
-    const raw = await sender.sendMsg(payload)
-    if (!isAdapterSendSuccess(raw)) {
-      return { ok: false, error: `适配器返回发送失败：${typeof raw === 'object' ? JSON.stringify(raw) : String(raw)}` }
-    }
-    return { ok: true, error: null }
-  } catch (err) {
-    return { ok: false, error: err?.message || String(err) }
-  }
+  return buildTargetList({
+    groups: gPush.groups || [],
+    privateUsers: gPush.privateUsers || [],
+    groupBots,
+  })
 }
 
 let geminiPollingLock = false
@@ -325,7 +233,6 @@ export async function pollAndNotifyGemini({
   try {
     const prevState = stateStore.get()
 
-    // 1) 拉取 status.json（必需）；首次建立基线时同时要求 feed.xml 成功，避免后续补推历史 RSS
     let statusRes
     try {
       statusRes = await fetchStatus({ force, cfgOverride: cfg })
@@ -350,59 +257,20 @@ export async function pollAndNotifyGemini({
       healthRes = await fetchHealth({ force: false, cfgOverride: cfg })
     } catch {}
 
-    // 2) 检测增量事件
     const diff = detectGeminiUpdates(prevState, statusRes.data, feedRes?.data || null, gPush, {
       healthData: healthRes?.data || null,
       nowMs,
       staleMinutes: gCfg.api?.staleMinutes,
     })
 
-    // 3) 同步当前活跃目标，裁剪已退订目标的待发送任务
     const targetsInfo = getGeminiPushTargets(cfg, stateStore)
-    const activeTargetMap = new Map(targetsInfo.all.map(t => [t.targetKey, t]))
+    const { queue, activeTargetMap } = syncAndEnqueueDeliveries({
+      prevQueue: prevState.pendingDeliveries,
+      newEvents: diff.initializedNow ? [] : diff.newEvents,
+      activeTargets: targetsInfo.all,
+      nowIso,
+    })
 
-    let queue = Array.isArray(prevState.pendingDeliveries)
-      ? structuredClone(prevState.pendingDeliveries)
-      : []
-
-    for (const item of queue) {
-      for (const tk of Object.keys(item.targets || {})) {
-        if (!activeTargetMap.has(tk)) delete item.targets[tk]
-      }
-    }
-
-    // 4) 若非首次建基线，将新观察到的事件按当前活跃目标加入待发送队列（每个目标初始均为 pending，绝不提前标记成功）
-    if (!diff.initializedNow && diff.newEvents.length > 0 && targetsInfo.all.length > 0) {
-      const existingKeys = new Set(queue.map(q => q.eventKey))
-      for (const ev of diff.newEvents) {
-        if (existingKeys.has(ev.eventKey)) continue
-        const targetStates = {}
-        for (const t of targetsInfo.all) {
-          targetStates[t.targetKey] = {
-            status: 'pending',
-            attempts: 0,
-            lastAttemptAt: null,
-            nextRetryAt: null,
-            lastError: null,
-            sentAt: null,
-          }
-        }
-        queue.push({
-          eventKey: ev.eventKey,
-          event: ev,
-          createdAt: nowIso,
-          targets: targetStates,
-        })
-        existingKeys.add(ev.eventKey)
-      }
-    }
-
-    // 限制队列长度避免无限增长
-    if (queue.length > MAX_PENDING_DELIVERIES) {
-      queue = queue.slice(-MAX_PENDING_DELIVERIES)
-    }
-
-    // 先保存“已观察到的事件”与“待发送队列”（注意：所有新目标状态为 pending，不是 sent）
     stateStore.save({
       initialized: true,
       lastPollAt: nowIso,
@@ -414,7 +282,7 @@ export async function pollAndNotifyGemini({
       pendingDeliveries: queue,
     })
 
-    // 5) 若推送总开关关闭（即便 manual 检查）或首次建基线，不发送消息
+    const maxRetries = Math.max(1, Number(gPush.maxRetries) || 5)
     if (diff.initializedNow || (!gPush.enabled && !manual)) {
       return {
         skipped: false,
@@ -423,86 +291,46 @@ export async function pollAndNotifyGemini({
         attempted: 0,
         succeeded: 0,
         failed: 0,
-        pendingTargets: countPendingTargets(queue, gPush.maxRetries || 5),
+        pendingTargets: countPendingTargets(queue, maxRetries),
         monitor: diff.monitor,
       }
     }
 
-    // 6) 逐事件、逐目标发送（遵守退避与最大重试次数；成功目标标记 sent，失败目标留待下次重试）
-    const maxRetries = Math.max(1, Number(gPush.maxRetries) || 5)
     const retryBaseSeconds = Math.max(10, Number(gPush.retryBaseSeconds) || 180)
-    let attempted = 0
-    let succeeded = 0
-    let failed = 0
+    const delivery = await processDeliveryQueue({
+      queue,
+      activeTargetMap,
+      maxRetries,
+      retryBaseSeconds,
+      nowMs,
+      botRuntime,
+      logTag: 'Gemini',
+      buildPayload: async event => {
+        const fallbackText = buildGeminiPushText([event], diff.monitor)
+        try {
+          const img = await renderPushCard('gemini_push', {
+            notifications: [event],
+            monitor: diff.monitor,
+            checkedAt: formatTime(nowIso),
+          })
+          if (img) return img
+        } catch {}
+        return fallbackText
+      },
+    })
 
-    for (const item of queue) {
-      const dueEntries = Object.entries(item.targets || {}).filter(([tk, st]) => {
-        if (!activeTargetMap.has(tk)) return false
-        if (!st || st.status === 'sent') return false
-        if ((st.attempts || 0) >= maxRetries) return false
-        if (st.nextRetryAt) {
-          const retryAtMs = Date.parse(st.nextRetryAt)
-          if (!Number.isNaN(retryAtMs) && nowMs < retryAtMs) return false
-        }
-        return true
-      })
-
-      if (!dueEntries.length) continue
-
-      const fallbackText = buildGeminiPushText([item.event], diff.monitor)
-      let payload = fallbackText
-      try {
-        const img = await renderPushCard('gemini_push', {
-          notifications: [item.event],
-          monitor: diff.monitor,
-          checkedAt: formatTime(nowIso),
-        })
-        if (img) payload = img
-      } catch {}
-
-      for (const [tk, st] of dueEntries) {
-        const target = activeTargetMap.get(tk)
-        attempted += 1
-        const res = await sendToTarget(target, payload, botRuntime)
-        st.attempts = (st.attempts || 0) + 1
-        st.lastAttemptAt = nowIso
-        if (res.ok) {
-          st.status = 'sent'
-          st.sentAt = nowIso
-          st.nextRetryAt = null
-          st.lastError = null
-          succeeded += 1
-        } else {
-          st.status = 'pending'
-          st.lastError = res.error
-          const backoffSec = Math.min(3600, retryBaseSeconds * (2 ** (st.attempts - 1)))
-          st.nextRetryAt = new Date(nowMs + backoffSec * 1000).toISOString()
-          failed += 1
-          globalThis.logger?.warn?.(`[${PLUGIN_NAME}] Gemini 推送目标 ${tk} 失败（第 ${st.attempts}/${maxRetries} 次）：${res.error}`)
-        }
-      }
-    }
-
-    // 清理已完成或所有剩余目标均达上限的条目
-    const remainingQueue = queue.filter(item =>
-      Object.entries(item.targets || {}).some(
-        ([tk, st]) => activeTargetMap.has(tk) && st.status !== 'sent' && (st.attempts || 0) < maxRetries
-      )
-    )
-
-    const pendingTargets = countPendingTargets(remainingQueue, maxRetries)
-    const deliverySummary = attempted > 0
+    const deliverySummary = delivery.attempted > 0
       ? {
           at: nowIso,
-          attempted,
-          succeeded,
-          failed,
-          pendingTargets,
+          attempted: delivery.attempted,
+          succeeded: delivery.succeeded,
+          failed: delivery.failed,
+          pendingTargets: delivery.pendingTargets,
         }
       : prevState.lastDeliverySummary
 
     stateStore.save({
-      pendingDeliveries: remainingQueue,
+      pendingDeliveries: delivery.remainingQueue,
       lastDeliverySummary: deliverySummary,
     })
 
@@ -510,23 +338,13 @@ export async function pollAndNotifyGemini({
       skipped: false,
       initializedNow: false,
       newEvents: diff.newEvents,
-      attempted,
-      succeeded,
-      failed,
-      pendingTargets,
+      attempted: delivery.attempted,
+      succeeded: delivery.succeeded,
+      failed: delivery.failed,
+      pendingTargets: delivery.pendingTargets,
       monitor: diff.monitor,
     }
   } finally {
     geminiPollingLock = false
   }
-}
-
-function countPendingTargets(queue, maxRetries) {
-  let count = 0
-  for (const item of queue || []) {
-    for (const st of Object.values(item.targets || {})) {
-      if (st && st.status !== 'sent' && (st.attempts || 0) < maxRetries) count += 1
-    }
-  }
-  return count
 }
