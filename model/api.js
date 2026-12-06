@@ -1,21 +1,9 @@
 import config from './config.js'
+import { httpGetText } from './http.js'
 import { PLUGIN_NAME } from './paths.js'
 
 const memoryCache = new Map()
 const inflight = new Map()
-
-let proxyDepsPromise = null
-async function getProxyFetcher(proxyUrl) {
-  if (!proxyDepsPromise) {
-    proxyDepsPromise = Promise.all([
-      import('node-fetch').then(m => m.default || m),
-      import('https-proxy-agent').then(m => m.HttpsProxyAgent || m.default),
-    ])
-  }
-  const [nodeFetch, HttpsProxyAgent] = await proxyDepsPromise
-  const agent = new HttpsProxyAgent(proxyUrl)
-  return (url, opts) => nodeFetch(url, { ...opts, agent })
-}
 
 function buildUrl(pathname, params = {}) {
   const cfg = config.get()
@@ -52,41 +40,36 @@ async function fetchJson(pathname, params = {}, { force = false } = {}) {
   }
 
   const task = (async () => {
-    const controller = new AbortController()
-    const timer = setTimeout(() => controller.abort(), cfg.api.timeoutMs)
     try {
       const headers = {
         Accept: 'application/json',
         'User-Agent': `Yunzai-${PLUGIN_NAME}/1.0`,
       }
-      let res
-      if (cfg.api.proxy) {
-        const proxyFetch = await getProxyFetcher(cfg.api.proxy)
-        res = await proxyFetch(url, { headers, signal: controller.signal })
-      } else {
-        res = await fetch(url, { headers, signal: controller.signal })
-      }
+      const res = await httpGetText(url, {
+        headers,
+        timeoutMs: cfg.api.timeoutMs,
+        proxy: cfg.api.proxy,
+      })
 
-      if (!res.ok) {
+      if (res.status < 200 || res.status >= 300) {
         let detail = ''
         try {
-          const errJson = await res.json()
+          const errJson = JSON.parse(res.body)
           detail = errJson?.error || errJson?.message || ''
         } catch {}
         throw new Error(`HTTP ${res.status}${detail ? `: ${detail}` : ''}`)
       }
 
-      const data = await res.json()
+      let data
+      try {
+        data = JSON.parse(res.body)
+      } catch {
+        throw new Error('接口返回了无效 JSON')
+      }
       const fetchedAt = Date.now()
       memoryCache.set(url, { data, fetchedAt })
       return { data, fromCache: false, fetchedAt, url }
-    } catch (err) {
-      if (err?.name === 'AbortError') {
-        throw new Error(`请求超时（>${Math.round(cfg.api.timeoutMs / 1000)}s），可检查网络或在配置中设置代理`)
-      }
-      throw err
     } finally {
-      clearTimeout(timer)
       inflight.delete(url)
     }
   })()

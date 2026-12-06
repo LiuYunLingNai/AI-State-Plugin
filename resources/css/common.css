@@ -621,6 +621,8 @@ body {
 
 .ledger-quote.tone-emerald { border-left-color: var(--emerald); background: var(--emerald-tint); }
 .ledger-quote.tone-blue { border-left-color: var(--blue); background: var(--blue-tint); }
+.ledger-quote.tone-amber { border-left-color: var(--amber); background: var(--amber-tint); }
+.ledger-quote.tone-red { border-left-color: var(--red); background: var(--red-tint); }
 
 /* ===== Key-Value Spec Table ===== */
 .spec-table {
@@ -657,7 +659,7 @@ body {
 }
 
 .url-text {
-  font-size: 12px;
+  font-size: 11px;
   color: var(--blue);
   word-break: break-all;
 }

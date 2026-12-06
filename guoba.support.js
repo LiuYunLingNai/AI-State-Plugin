@@ -1,12 +1,26 @@
 import config from './model/config.js'
 import { clearApiCache } from './model/api.js'
+import { clearGeminiApiCache } from './model/gemini-api.js'
+
+function setNestedField(target, pathStr, value) {
+  const parts = pathStr.split('.')
+  let cur = target
+  for (let i = 0; i < parts.length - 1; i++) {
+    const key = parts[i]
+    if (!cur[key] || typeof cur[key] !== 'object' || Array.isArray(cur[key])) {
+      cur[key] = {}
+    }
+    cur = cur[key]
+  }
+  cur[parts[parts.length - 1]] = value
+}
 
 export function supportGuoba() {
   return {
     pluginInfo: {
       name: 'codex-reset-plugin',
-      title: 'Codex Reset 监控助手',
-      description: '接入 codexreset.dev 开放 API：查询今日重置、历史与原始证据、24/48h 预测、待核验线索、自动群推送与个人 /status 额度倒计时',
+      title: 'Codex & Gemini Reset 监控助手',
+      description: '同时接入 codexreset.dev 与 geminireset.com：查询重置公告、历史与原始证据、独立群订阅推送及个人 /status 额度倒计时',
       author: 'LiuYunLingNai',
       authorLink: 'https://github.com/LiuYunLingNai',
       link: 'https://github.com/LiuYunLingNai/codex-reset-plugin',
@@ -172,8 +186,103 @@ export function supportGuoba() {
         },
         {
           field: 'push.groups',
-          label: '推送群列表',
+          label: 'Codex 推送群列表',
           bottomHelpMessage: '与群内 #codex订阅 / #codex关闭推送 双向同步，统一保存在 config.yaml',
+          component: 'GSelectGroup',
+        },
+        {
+          component: 'Divider',
+          label: 'Gemini Reset 监控与推送（独立于 Codex）',
+        },
+        {
+          field: 'gemini.enabled',
+          label: '启用 Gemini Reset 模块',
+          bottomHelpMessage: '关闭后不响应 #gemini 系列指令且不执行 Gemini 轮询',
+          component: 'Switch',
+          componentProps: { checkedValue: true, unCheckedValue: false },
+        },
+        {
+          field: 'gemini.api.baseUrl',
+          label: 'Gemini 站点基础地址',
+          bottomHelpMessage: '默认 https://geminireset.com，末尾不要带斜杠',
+          component: 'Input',
+        },
+        {
+          field: 'gemini.api.cacheSeconds',
+          label: 'Gemini 缓存秒数',
+          bottomHelpMessage: '上游响应头 max-age=60，最低 30 秒，默认 60 秒',
+          component: 'InputNumber',
+          componentProps: { min: 30, max: 3600 },
+        },
+        {
+          field: 'gemini.api.timeoutMs',
+          label: 'Gemini 请求超时（毫秒）',
+          component: 'InputNumber',
+          componentProps: { min: 3000, max: 60000 },
+        },
+        {
+          field: 'gemini.api.proxy',
+          label: 'Gemini 独立代理',
+          bottomHelpMessage: '留空且开启“继承全局代理”时，复用上方 api.proxy',
+          component: 'Input',
+          componentProps: { placeholder: 'http://127.0.0.1:7890' },
+        },
+        {
+          field: 'gemini.api.inheritProxy',
+          label: '留空时继承全局代理',
+          bottomHelpMessage: '开启后，当 Gemini 独立代理为空时自动使用上方 api.proxy',
+          component: 'Switch',
+          componentProps: { checkedValue: true, unCheckedValue: false },
+        },
+        {
+          field: 'gemini.api.staleMinutes',
+          label: '数据源监控陈旧阈值（分钟）',
+          bottomHelpMessage: '追踪器上次成功巡检超过此分钟数时，界面标记为数据陈旧',
+          component: 'InputNumber',
+          componentProps: { min: 5, max: 1440 },
+        },
+        {
+          field: 'gemini.push.enabled',
+          label: '启用 Gemini 定时轮询推送',
+          bottomHelpMessage: '关闭后定时任务不会发送 Gemini 播报（包括既有待重试队列）',
+          component: 'Switch',
+          componentProps: { checkedValue: true, unCheckedValue: false },
+        },
+        {
+          field: 'gemini.push.cron',
+          label: 'Gemini 轮询 Cron',
+          bottomHelpMessage: '建议每 10~15 分钟一次，默认 17 */12 * * * *（修改后需重启）',
+          component: 'Input',
+        },
+        {
+          field: 'gemini.push.notifyReset',
+          label: '推送 Gemini 已确认重置',
+          component: 'Switch',
+          componentProps: { checkedValue: true, unCheckedValue: false },
+        },
+        {
+          field: 'gemini.push.notifyPromise',
+          label: '推送 Gemini 重置预告',
+          component: 'Switch',
+          componentProps: { checkedValue: true, unCheckedValue: false },
+        },
+        {
+          field: 'gemini.push.notifyLimitChange',
+          label: '推送 Gemini 额度调整',
+          component: 'Switch',
+          componentProps: { checkedValue: true, unCheckedValue: false },
+        },
+        {
+          field: 'gemini.push.notifyMonitorChange',
+          label: '推送数据源监控异常/恢复',
+          bottomHelpMessage: '仅反映 GeminiReset 追踪器健康状态，非 Google 官方服务故障',
+          component: 'Switch',
+          componentProps: { checkedValue: true, unCheckedValue: false },
+        },
+        {
+          field: 'gemini.push.groups',
+          label: 'Gemini 推送群列表',
+          bottomHelpMessage: '与群内 #gemini订阅 / #gemini关闭推送 双向同步，不继承 Codex 群列表',
           component: 'GSelectGroup',
         },
       ],
@@ -184,17 +293,17 @@ export function supportGuoba() {
 
       setConfigData(data, { Result }) {
         try {
-          const patch = { api: {}, display: {}, push: {} }
+          const patch = {}
           for (const [key, val] of Object.entries(data || {})) {
             if (key.includes('.')) {
-              const [section, field] = key.split('.')
-              if (patch[section]) patch[section][field] = val
-            } else if (patch[key] && val && typeof val === 'object') {
+              setNestedField(patch, key, val)
+            } else if (['api', 'display', 'push', 'gemini'].includes(key) && val && typeof val === 'object') {
               patch[key] = val
             }
           }
           config.save(patch)
           clearApiCache()
+          clearGeminiApiCache()
           return Result.ok({}, '保存成功，配置已立即生效（修改 Cron 需重启）')
         } catch (err) {
           return Result.error(`保存失败：${err.message}`)

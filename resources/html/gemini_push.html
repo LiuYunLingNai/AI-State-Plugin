@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="{{theme || 'clarity'}}">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="stylesheet" href="{{cssHref}}" />
+</head>
+<body>
+  <div id="container" style="zoom: {{renderScale || 1.4}};">
+    <div class="page">
+      <div class="doc-header">
+        <div>
+          <div class="doc-title">Gemini Reset 变动提醒</div>
+          <div class="doc-sub">Google Antigravity (Gemini) · 数据源状态：{{monitor.label}}</div>
+        </div>
+        <div class="doc-meta">
+          <div>检查时间 <strong class="mono">{{checkedAt}}</strong></div>
+        </div>
+      </div>
+
+      <div class="page-body">
+        <div class="section first last">
+          {{each notifications item}}
+          <div class="dispatch-item tone-{{item.tone}}">
+            <div class="dispatch-head">
+              <span class="tag tone-{{item.tone}}">{{item.badge}}</span>
+              {{if item.eventId}}<span class="meta-line mono" style="margin-top:0;">{{item.eventId}}</span>{{/if}}
+            </div>
+            <div class="dispatch-title">{{item.headline}}</div>
+            {{if item.detail}}<div class="meta-line" style="font-size:13px;color:var(--ink-2);margin-top:5px;">{{item.detail}}</div>{{/if}}
+            {{if item.quoteCard}}
+              <div class="citation" style="margin-top:10px;">{{item.quoteCard}}</div>
+            {{/if}}
+            {{if item.sourceUrl}}
+              <div class="url-text mono" style="margin-top:8px;">{{item.sourceUrl}}</div>
+            {{/if}}
+          </div>
+          {{/each}}
+        </div>
+      </div>
+
+      <div class="doc-footer">
+        <span>公开公告不代表个人账户已刷新 · 发 <strong>#gemini状态</strong> 看总览</span>
+        <span>发 <strong>#gemini关闭推送</strong> 退订本群播报</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

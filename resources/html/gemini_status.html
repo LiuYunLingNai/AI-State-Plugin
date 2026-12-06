@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="{{theme || 'clarity'}}">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="stylesheet" href="{{cssHref}}" />
+</head>
+<body>
+  <div id="container" style="zoom: {{renderScale || 1.4}};">
+    <div class="page">
+      <div class="doc-header">
+        <div>
+          <div class="doc-title">Gemini 重置状态</div>
+          <div class="doc-sub">{{product}} · geminireset.com</div>
+        </div>
+        <div class="doc-meta">
+          <div>快照生成 <strong class="mono">{{generatedAtText}}</strong>（{{timezone}}）</div>
+          <div>{{if fromCache}}缓存{{else}}实时{{/if}} · 上次巡检 <span class="mono">{{monitor.lastSuccessText}}</span></div>
+        </div>
+      </div>
+
+      <div class="page-body">
+        <div class="verdict-row tone-{{if monitor.state === 'error'}}red{{else if monitor.state === 'stale'}}amber{{else}}{{headlineTone}}{{/if}}">
+          <div class="verdict-main">
+            <div class="verdict-status">
+              <span class="status-dot tone-{{headlineTone}}"></span>
+              <span class="verdict-text">{{headline}}</span>
+            </div>
+            <div class="verdict-desc">
+              {{if lastReset}}
+                公告发布于 <strong class="mono">{{lastReset.postedAtText}}</strong>{{if lastReset.postedAtRel}}（{{lastReset.postedAtRel}}）{{/if}} · 距上次重置间隔 <strong>{{lastReset.daysSincePrev}}</strong>
+              {{else}}
+                当前接口未返回最新重置公告记录。
+              {{/if}}
+            </div>
+          </div>
+          <div class="verdict-side">
+            <div class="side-label">数据源追踪器状态</div>
+            <div class="side-value tone-{{monitor.tone}}">
+              <span class="status-dot tone-{{monitor.tone}}"></span>
+              <span>{{monitor.label}}</span>
+            </div>
+            <div class="side-sub">
+              {{if monitor.ageMinutes !== null}}距上次成功 {{monitor.ageMinutes}} 分钟{{else}}无巡检时间{{/if}}
+            </div>
+          </div>
+        </div>
+
+        {{if monitor.state !== 'ok'}}
+        <div class="advice-line warn" style="margin-bottom:16px;">
+          <strong>数据源提示：</strong>{{monitor.detail}}
+        </div>
+        {{/if}}
+
+        <div class="section first">
+          <div class="split-2">
+            <div class="split-col tint-emerald">
+              <div class="col-head">
+                <span class="col-label">最新公开重置公告</span>
+                {{if lastReset}}<span class="tag tone-{{lastReset.review.tone}}">{{lastReset.review.short}}</span>{{/if}}
+              </div>
+              {{if lastReset}}
+                <div class="big-time mono">{{lastReset.postedAtText}}</div>
+                <div class="meta-line">
+                  模型：<strong>{{lastReset.models}}</strong> · 方案：<strong>{{lastReset.plans}}</strong>
+                </div>
+                <div class="meta-line">
+                  来源：<strong>{{lastReset.author}}</strong>{{if lastReset.id}} · <span class="mono">{{lastReset.id}}</span>{{/if}}
+                </div>
+                {{if lastReset.sourceUrl}}
+                  <div class="url-text mono" style="margin-top:4px;">{{lastReset.sourceUrl}}</div>
+                {{/if}}
+                <div class="spacer-10"></div>
+                {{if lastReset.quoteCard}}
+                  <div class="citation">
+                    {{lastReset.quoteCard}}
+                    {{if lastReset.quoteTruncated}}
+                      <div class="meta-line" style="margin-top:5px;">原帖较长，发 <strong class="mono">#gemini详情 {{lastReset.id || lastReset.sourceId}}</strong> 查看全文</div>
+                    {{/if}}
+                  </div>
+                {{/if}}
+              {{else}}
+                <div class="meta-line">暂无最新重置公告数据。</div>
+              {{/if}}
+            </div>
+
+            <div class="split-col tint-amber">
+              <div class="col-head">
+                <span class="col-label">待兑现重置预告</span>
+                <span class="tag tone-{{if pendingPromises.length}}amber{{else}}slate{{/if}}">{{pendingPromises.length}} 条</span>
+              </div>
+              {{if pendingPromises.length}}
+                {{each pendingPromises p}}
+                  <div style="margin-bottom:10px;">
+                    <div style="font-size:13.5px;font-weight:700;color:var(--ink);">{{p.title}}</div>
+                    <div class="meta-line">
+                      <span class="mono">{{p.postedAtText}}</span>{{if p.author}} · {{p.author}}{{/if}}
+                    </div>
+                    {{if p.quoteCard}}
+                      <div class="citation" style="margin-top:6px;">{{p.quoteCard}}</div>
+                    {{/if}}
+                  </div>
+                {{/each}}
+              {{else}}
+                <div class="meta-line" style="margin-top:4px;">当前没有待兑现的重置预告。</div>
+                <div class="meta-line">预告仅反映公开承诺，不代表已实际生效。</div>
+              {{/if}}
+
+              {{if lastReset && lastReset.related && lastReset.related.length}}
+                <div style="margin-top:auto;padding-top:10px;border-top:1px solid var(--border);">
+                  <div class="meta-line" style="margin-top:0;margin-bottom:4px;"><strong>相关补充动态</strong></div>
+                  {{each lastReset.related rel}}
+                    <div class="meta-line" style="margin-top:2px;">{{rel.author}}：{{rel.text}}</div>
+                  {{/each}}
+                </div>
+              {{/if}}
+            </div>
+          </div>
+        </div>
+
+        {{if stats}}
+        <div class="section">
+          <div class="sec-head">
+            <span class="sec-title">历史间隔统计</span>
+            <span class="sec-note">仅供回顾，不做下次重置概率预测 · 首次记录 {{stats.firstReset}}</span>
+          </div>
+          <div class="kpi-strip" style="margin-bottom:0;">
+            <div class="kpi-box good">
+              <div class="kpi-cell-label">累计公开重置</div>
+              <div class="kpi-cell-val good mono">{{stats.resets}} 次</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-cell-label">近 30 天 / 90 天</div>
+              <div class="kpi-cell-val mono">{{stats.last30Days}} / {{stats.last90Days}} 次</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-cell-label">平均 / 中位间隔</div>
+              <div class="kpi-cell-val mono" style="font-size:14.5px;padding-top:2px;">{{stats.averageGap}} / {{stats.medianGap}}</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-cell-label">历史最长间隔</div>
+              <div class="kpi-cell-val mono" style="font-size:15px;padding-top:2px;">{{stats.longestGap}}</div>
+            </div>
+          </div>
+        </div>
+        {{/if}}
+
+        <div class="section last">
+          <div class="sec-head">
+            <span class="sec-title">数据源跟踪状态</span>
+            <span class="sec-note">仅反映 GeminiReset 追踪器，非 Google 官方服务可用性</span>
+          </div>
+          {{if monitor.sources.length}}
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>跟踪账号</th>
+                  <th>状态</th>
+                  <th>最新帖时间</th>
+                  <th>已采样条数</th>
+                </tr>
+              </thead>
+              <tbody>
+                {{each monitor.sources s}}
+                  <tr>
+                    <td class="col-name mono">{{s.name}}</td>
+                    <td class="col-state">
+                      <span class="state-inline tone-{{s.tone}}">
+                        <span class="status-dot tone-{{s.tone}}" style="width:7px;height:7px;"></span>{{s.statusText}}
+                      </span>
+                    </td>
+                    <td class="mono">{{s.newestText}}</td>
+                    <td class="mono">{{s.count !== null ? s.count : '—'}}</td>
+                  </tr>
+                {{/each}}
+              </tbody>
+            </table>
+          {{else}}
+            <div class="meta-line">最近巡检：{{monitor.lastRunText}} · 上次成功：{{monitor.lastSuccessText}}</div>
+          {{/if}}
+        </div>
+      </div>
+
+      <div class="doc-footer">
+        <span>公开公告不代表个人账户已刷新，请以 Antigravity 设置面板为准</span>
+        <span><strong>#gemini历史</strong> · <strong>#gemini订阅</strong> · <strong>#gemini帮助</strong></span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

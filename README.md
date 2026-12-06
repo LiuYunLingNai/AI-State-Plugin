@@ -1,6 +1,10 @@
 # codex-reset-plugin
 
-面向 **TRSS-Yunzai / Miao-Yunzai（Yunzai-V3）** 的 **Codex Reset 开放 API** 大插件，完整接入 [codexreset.dev/zh/api/](https://codexreset.dev/zh/api/) 的全部 7 个公开端点，提供图片卡片渲染（失败自动回退纯文字）、定时轮询自动群播报、锅巴面板配置，以及本地 `/status` 个人额度倒计时与每日预算计算器。
+面向 **TRSS-Yunzai / Miao-Yunzai（Yunzai-V3）** 的 **Codex & Gemini Reset** 监控大插件，同时支持：
+- **Codex Reset**（[codexreset.dev/zh/api/](https://codexreset.dev/zh/api/)）：全部 7 个公开端点、自动群播报、本地 `/status` 个人额度倒计时与每日预算计算器；
+- **Gemini Reset**（[geminireset.com](https://geminireset.com)）：Google Antigravity (Gemini) 最新重置公告、待兑现重置预告、历史间隔统计、RSS 近期事件（重置 / 预告 / 额度调整）与独立逐目标重试推送。
+
+内置图片卡片渲染（Clarity 暖纸松绿 / Obsidian 深焙暖咖双主题，失败自动回退纯文字）与完整锅巴面板配置。
 
 ---
 
@@ -49,7 +53,8 @@ git -C ./plugins/codex-reset-plugin pull
 1. **锅巴面板（推荐）**：进入锅巴 Web 面板 → **插件管理** → **Codex Reset 监控助手**，可视化配置 API 地址、响应语言、缓存秒数、HTTP/HTTPS 代理、**视觉主题（Clarity 明亮松绿报刊风 / Obsidian 深邃暗夜仪表盘风）**、**高清缩放倍率**、图片渲染开关、显示时区、轮询 Cron 和推送群组。
 2. **手动编辑**：修改 `plugins/codex-reset-plugin/config/config/config.yaml`（请勿直接改 `default_config/config.yaml`）。
 
-> 若部署服务器无法直连 `codexreset.dev`，在配置的 `api.proxy` 中填写代理地址（例如 `http://127.0.0.1:7890`）即可。
+> 若部署服务器无法直连 `codexreset.dev` 或 `geminireset.com`，在配置的 `api.proxy` 中填写 HTTP/HTTPS 代理地址（例如 `http://127.0.0.1:7890`）即可。Gemini 默认开启 `gemini.api.inheritProxy: true`，当 `gemini.api.proxy` 留空时自动继承 `api.proxy`；如需分开设置，直接填写 `gemini.api.proxy` 或关闭 `inheritProxy`。
+> 代理请求基于 Node 原生 `http/https` + `https-proxy-agent` 实现，不依赖宿主被覆盖为 `global.fetch` 的 `node-fetch`。
 
 ---
 
@@ -96,12 +101,30 @@ git -C ./plugins/codex-reset-plugin pull
   - 自动输出建议每日预算、预计用尽时间、断档等待时间及剩余额度对比曲线图
 - **清除本地记录**：`#codex清除额度`
 
-### 5. 插件帮助
+### 5. Gemini Reset 查询与独立群推送（Google Antigravity）
+数据来自 `geminireset.com` 公开接口（`/api/v1/status.json`、`/api/v1/health.json`、`/feed.xml`），**不代表个人账户额度状态，也不做下次重置概率预测**。订阅群组、私聊列表与推送基线均独立保存在 `gemini.push` 与 `data/gemini_push_state.json`，不会与 Codex 混淆。
+
+| 指令 | 别名 / 权限 | 说明 |
+| :--- | :--- | :--- |
+| `#gemini` / `#gemini状态` | `#gm`、`#gm状态`、`#反重力状态`（可加 `刷新`） | 最新公开重置公告、原帖摘录、待兑现预告、历史间隔统计与数据源追踪器状态 |
+| `#gemini历史 [类型] [页码]` | `#gm历史`、`#反重力历史` | 分页查看 RSS 近期事件，支持筛选 `重置` / `预告` / `额度` / `全部`（列表来自 RSS，不保证永久全量历史） |
+| `#gemini详情 <序号或ID>` | `#gm详情`、`#gemini事件` | 纯文字输出完整英文公告原文与来源链接，序号严格对应本会话最近一次筛选列表 |
+| `#gemini订阅` / `#gemini关闭推送` | 群主 / 群管理 / 主人 | 开关本群 Gemini 自动播报，双向同步 `config.yaml` 的 `gemini.push.groups` 并清理已退订群的重试队列 |
+| `#gemini推送状态` | 所有人 | 查看模块/轮询开关、Cron、本群订阅状态、上次检查时间、待重试队列及最近发送结果 |
+| `#gemini立即检查` | 仅机器人主人 | 手动触发一次轮询及到期失败重试（遵守去重与指数退避策略） |
+| `#gemini帮助` | `#gm帮助`、`#gemini help` | 查看 Gemini 专属指令说明 |
+
+> 推送采用**逐目标状态与退避重试**：仅在适配器确认发送成功后才标记目标完成；部分群发送失败时仅重试失败目标，避免成功群重复收消息。
+
+### 6. 插件帮助与更新
 - `#codex帮助` / `#cx帮助` / `#codex help` / `#重置帮助`
+- `#gemini帮助` / `#gm帮助` / `#gemini help`
+- `#codex更新` / `#codex强制更新` / `#codex更新日志`
 
 ---
 
 ## 数据来源与免责声明
 
-- 公开数据来源：[Codex Reset Open API (`codexreset.dev/zh/api/`)](https://codexreset.dev/zh/api/)
-- 本插件为独立社区工具，与 OpenAI 无隶属关系。
+- Codex 公开数据来源：[Codex Reset Open API (`codexreset.dev/zh/api/`)](https://codexreset.dev/zh/api/)
+- Gemini 公开数据来源：[Gemini Reset (`geminireset.com`)](https://geminireset.com)（含公开方法论说明 [methodology](https://geminireset.com/methodology/)）
+- 本插件为独立社区工具，与 OpenAI 及 Google 无隶属关系；公开重置公告不代表所有个人账户已同步刷新，请以对应客户端内的个人额度面板为准。

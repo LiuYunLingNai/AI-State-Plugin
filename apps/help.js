@@ -41,6 +41,15 @@ const HELP_GROUPS = [
       { cmd: '#codex更新 / #codex强制更新', alias: '#cx更新、#codex更新日志', desc: '主人拉取插件最新代码或查看近期提交更新日志' },
     ],
   },
+  {
+    title: 'Gemini Reset（独立追踪与推送）',
+    badge: 'GEMINI',
+    items: [
+      { cmd: '#gemini / #gemini状态', alias: '#gm、#反重力状态、可加「刷新」', desc: '查询 Google Antigravity (Gemini) 最新重置公告、待兑现预告与历史间隔统计' },
+      { cmd: '#gemini历史 / #gemini详情', alias: '#gm历史、#gm详情、支持筛选分类', desc: '分页查看 RSS 近期重置/预告/额度调整事件及完整原帖证据' },
+      { cmd: '#gemini订阅 / #gemini帮助', alias: '#gm订阅、#gemini关闭推送、#gemini推送状态', desc: '独立管理本群 Gemini 自动播报，或查看 Gemini 详细指令说明' },
+    ],
+  },
 ]
 
 function buildHelpText() {

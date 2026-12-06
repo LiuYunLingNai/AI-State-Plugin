@@ -58,11 +58,47 @@ function normalizeConfig(raw) {
     ? [...new Set(cfg.push.privateUsers.map(v => String(v).trim()).filter(Boolean))]
     : []
 
+  cfg.gemini = cfg.gemini || {}
+  cfg.gemini.enabled = cfg.gemini.enabled !== false
+
+  cfg.gemini.api = cfg.gemini.api || {}
+  cfg.gemini.api.baseUrl = String(cfg.gemini.api.baseUrl || 'https://geminireset.com').replace(/\/+$/, '')
+  cfg.gemini.api.timeoutMs = Math.max(3000, Math.min(60000, Number(cfg.gemini.api.timeoutMs) || 12000))
+  cfg.gemini.api.cacheSeconds = Math.max(30, Math.min(3600, Number(cfg.gemini.api.cacheSeconds) || 60))
+  cfg.gemini.api.proxy = String(cfg.gemini.api.proxy || '').trim()
+  cfg.gemini.api.inheritProxy = cfg.gemini.api.inheritProxy !== false
+  cfg.gemini.api.staleMinutes = Math.max(5, Math.min(1440, Number(cfg.gemini.api.staleMinutes) || 30))
+
+  cfg.gemini.push = cfg.gemini.push || {}
+  cfg.gemini.push.enabled = cfg.gemini.push.enabled !== false
+  cfg.gemini.push.cron = String(cfg.gemini.push.cron || '17 */12 * * * *').trim() || '17 */12 * * * *'
+  cfg.gemini.push.notifyReset = cfg.gemini.push.notifyReset !== false
+  cfg.gemini.push.notifyPromise = cfg.gemini.push.notifyPromise !== false
+  cfg.gemini.push.notifyLimitChange = cfg.gemini.push.notifyLimitChange !== false
+  cfg.gemini.push.notifyMonitorChange = Boolean(cfg.gemini.push.notifyMonitorChange)
+  cfg.gemini.push.groups = Array.isArray(cfg.gemini.push.groups)
+    ? [...new Set(cfg.gemini.push.groups.map(v => String(v).trim()).filter(Boolean))]
+    : []
+  cfg.gemini.push.privateUsers = Array.isArray(cfg.gemini.push.privateUsers)
+    ? [...new Set(cfg.gemini.push.privateUsers.map(v => String(v).trim()).filter(Boolean))]
+    : []
+  cfg.gemini.push.retryBaseSeconds = Math.max(10, Math.min(3600, Number(cfg.gemini.push.retryBaseSeconds) || 180))
+  cfg.gemini.push.maxRetries = Math.max(1, Math.min(20, Number(cfg.gemini.push.maxRetries) || 5))
+
   return cfg
 }
 
-class ConfigManager {
-  constructor() {
+export class ConfigManager {
+  constructor({
+    defaultConfigFile = DEFAULT_CONFIG_FILE,
+    userConfigDir = USER_CONFIG_DIR,
+    userConfigFile = USER_CONFIG_FILE,
+    enableWatch = true,
+  } = {}) {
+    this.defaultConfigFile = defaultConfigFile
+    this.userConfigDir = userConfigDir
+    this.userConfigFile = userConfigFile
+    this.enableWatch = enableWatch
     this.cache = null
     this.watcher = null
     this.ensureUserConfig()
@@ -70,11 +106,11 @@ class ConfigManager {
 
   ensureUserConfig() {
     try {
-      if (!fs.existsSync(USER_CONFIG_DIR)) {
-        fs.mkdirSync(USER_CONFIG_DIR, { recursive: true })
+      if (!fs.existsSync(this.userConfigDir)) {
+        fs.mkdirSync(this.userConfigDir, { recursive: true })
       }
-      if (!fs.existsSync(USER_CONFIG_FILE) && fs.existsSync(DEFAULT_CONFIG_FILE)) {
-        fs.copyFileSync(DEFAULT_CONFIG_FILE, USER_CONFIG_FILE)
+      if (!fs.existsSync(this.userConfigFile) && fs.existsSync(this.defaultConfigFile)) {
+        fs.copyFileSync(this.defaultConfigFile, this.userConfigFile)
       }
     } catch (err) {
       globalThis.logger?.warn?.(`[${PLUGIN_NAME}] 初始化用户配置失败：${err.message}`)
@@ -89,10 +125,10 @@ class ConfigManager {
   }
 
   load() {
-    const def = this.readYaml(DEFAULT_CONFIG_FILE)
-    const user = this.readYaml(USER_CONFIG_FILE)
+    const def = this.readYaml(this.defaultConfigFile)
+    const user = this.readYaml(this.userConfigFile)
     this.cache = normalizeConfig(deepMerge(def, user))
-    this.startWatch()
+    if (this.enableWatch) this.startWatch()
     return this.cache
   }
 
@@ -103,21 +139,21 @@ class ConfigManager {
   save(nextPatch) {
     const current = this.get()
     const merged = normalizeConfig(deepMerge(current, nextPatch))
-    if (!fs.existsSync(USER_CONFIG_DIR)) {
-      fs.mkdirSync(USER_CONFIG_DIR, { recursive: true })
+    if (!fs.existsSync(this.userConfigDir)) {
+      fs.mkdirSync(this.userConfigDir, { recursive: true })
     }
     const content = YAML.stringify(merged)
-    const tmpFile = `${USER_CONFIG_FILE}.tmp`
+    const tmpFile = `${this.userConfigFile}.${process.pid}.${Date.now()}.tmp`
     fs.writeFileSync(tmpFile, content, 'utf8')
-    fs.renameSync(tmpFile, USER_CONFIG_FILE)
+    fs.renameSync(tmpFile, this.userConfigFile)
     this.cache = merged
     return merged
   }
 
   startWatch() {
-    if (this.watcher || !fs.existsSync(USER_CONFIG_FILE)) return
+    if (this.watcher || !fs.existsSync(this.userConfigFile)) return
     try {
-      this.watcher = chokidar.watch(USER_CONFIG_FILE, { ignoreInitial: true })
+      this.watcher = chokidar.watch(this.userConfigFile, { ignoreInitial: true })
       this.watcher.on('change', () => {
         try {
           this.cache = null
@@ -139,5 +175,5 @@ class ConfigManager {
 }
 
 const config = new ConfigManager()
-export { SUPPORTED_LANGS, normalizeConfig }
+export { SUPPORTED_LANGS, normalizeConfig, deepMerge }
 export default config

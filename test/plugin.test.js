@@ -36,10 +36,10 @@ globalThis.logger ??= {
   debug() {},
 }
 
-test('入口 index.js 正确加载全部 7 个 apps 且正则合法', async () => {
+test('入口 index.js 正确加载全部 8 个 apps 且正则合法', async () => {
   const { apps } = await import('../index.js')
   const keys = Object.keys(apps).sort()
-  assert.deepEqual(keys, ['forecast', 'help', 'history', 'quota', 'status', 'subscribe', 'update'])
+  assert.deepEqual(keys, ['forecast', 'gemini', 'help', 'history', 'quota', 'status', 'subscribe', 'update'])
 
   for (const [key, AppClass] of Object.entries(apps)) {
     const instance = new AppClass()
@@ -77,14 +77,34 @@ test('入口 index.js 正确加载全部 7 个 apps 且正则合法', async () =
   assert.deepEqual(matchCmd('#CX强制更新'), ['update.updatePlugin'])
   assert.deepEqual(matchCmd('#codex更新日志'), ['update.updatePlugin'])
   assert.deepEqual(matchCmd('#CODEX帮助'), ['help.showHelp'])
+
+  // 验证 Gemini 新增指令匹配无冲突，且不影响旧 Codex 指令
+  assert.deepEqual(matchCmd('#gemini'), ['gemini.showStatus'])
+  assert.deepEqual(matchCmd('#GM状态 刷新'), ['gemini.showStatus'])
+  assert.deepEqual(matchCmd('#反重力状态'), ['gemini.showStatus'])
+  assert.deepEqual(matchCmd('#gemini历史 重置 2'), ['gemini.showHistory'])
+  assert.deepEqual(matchCmd('#gm详情 1'), ['gemini.showDetail'])
+  assert.deepEqual(matchCmd('#gemini订阅'), ['gemini.enableGroupPush'])
+  assert.deepEqual(matchCmd('#gemini关闭推送'), ['gemini.disableGroupPush'])
+  assert.deepEqual(matchCmd('#gm推送状态'), ['gemini.showPushStatus'])
+  assert.deepEqual(matchCmd('#gemini立即检查'), ['gemini.manualCheck'])
+  assert.deepEqual(matchCmd('#gemini帮助'), ['gemini.showHelp'])
+  // 裸词不误触发
+  assert.deepEqual(matchCmd('gemini'), [])
+  assert.deepEqual(matchCmd('gm'), [])
 })
 
 test('锅巴面板支持配置读写与结构完整', () => {
   const guoba = supportGuoba()
   assert.equal(guoba.pluginInfo.name, 'codex-reset-plugin')
-  assert.ok(Array.isArray(guoba.configInfo.schemas) && guoba.configInfo.schemas.length >= 10)
+  assert.ok(Array.isArray(guoba.configInfo.schemas) && guoba.configInfo.schemas.length >= 20)
+  const fields = new Set(guoba.configInfo.schemas.map(s => s.field).filter(Boolean))
+  assert.ok(fields.has('gemini.enabled'))
+  assert.ok(fields.has('gemini.api.baseUrl'))
+  assert.ok(fields.has('gemini.push.groups'))
   const cfg = guoba.configInfo.getConfigData()
   assert.equal(cfg.api.baseUrl, 'https://codexreset.dev')
+  assert.equal(cfg.gemini.api.baseUrl, 'https://geminireset.com')
   assert.ok(cfg.api.cacheSeconds >= 30)
 })
 

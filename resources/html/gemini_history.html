@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="{{theme || 'clarity'}}">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="stylesheet" href="{{cssHref}}" />
+</head>
+<body>
+  <div id="container" style="zoom: {{renderScale || 1.4}};">
+    <div class="page">
+      <div class="doc-header">
+        <div>
+          <div class="doc-title">Gemini 近期事件</div>
+          <div class="doc-sub">筛选：{{filterLabel}} · 来自 geminireset.com RSS（共 {{rssTotalCount}} 条，不保证永久全量历史）</div>
+        </div>
+        <div class="doc-meta">
+          <div>第 <strong class="mono">{{page}} / {{totalPages}}</strong> 页</div>
+          <div>当前筛选 <strong class="mono">{{totalCount}}</strong> 条 · 时区 {{timezone}}</div>
+        </div>
+      </div>
+
+      <div class="page-body">
+        <div class="section first last">
+          <div class="sec-head">
+            <span class="sec-title">RSS 事件列表</span>
+            <span class="sec-note">发 <strong class="mono">#gemini详情 &lt;序号或ID&gt;</strong> 看完整原文与原帖链接</span>
+          </div>
+
+          {{if items.length}}
+            {{each items it}}
+              <div class="ledger-row">
+                <div>
+                  <div class="ledger-time mono">{{it.publishedAtText}}</div>
+                  <div class="ledger-rel">{{it.publishedAtRel}}</div>
+                </div>
+                <div style="min-width:0;">
+                  <div class="ledger-head">
+                    <span class="ledger-idx mono">#{{it.index}}</span>
+                    <span class="tag tone-{{it.kindTone}}">{{it.kindShort}}</span>
+                    <span class="ledger-title">{{it.title}}</span>
+                  </div>
+                  <div class="ledger-meta">
+                    <span class="mono">{{it.eventId}}</span>{{if it.author}} · {{it.author}}{{/if}}{{if it.rawCategory}} · {{it.rawCategory}}{{/if}}
+                  </div>
+                  {{if it.quoteCard}}
+                    <div class="ledger-quote tone-{{it.kindTone}}">{{it.quoteCard}}</div>
+                  {{else if it.summary}}
+                    <div class="ledger-quote">{{it.summary}}</div>
+                  {{/if}}
+                </div>
+              </div>
+            {{/each}}
+          {{else}}
+            <div class="meta-line">当前筛选条件下暂无事件记录。</div>
+          {{/if}}
+        </div>
+      </div>
+
+      <div class="doc-footer">
+        <span>翻页：<strong>#gemini历史 {{if filterKind === 'reset'}}重置 {{else if filterKind === 'promise'}}预告 {{else if filterKind === 'limit_change'}}额度 {{/if}}{{if page < totalPages}}{{page + 1}}{{else}}1{{/if}}</strong>（可选：重置 / 预告 / 额度 / 全部）</span>
+        <span class="mono">{{generatedAt}}</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

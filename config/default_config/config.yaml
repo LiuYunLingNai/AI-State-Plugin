@@ -50,3 +50,41 @@ push:
   groups: []
   # 是否同时私聊推送给机器人主人（留空数组则不私聊推送）
   privateUsers: []
+
+gemini:
+  # 是否启用 Gemini Reset 查询与功能
+  enabled: true
+  api:
+    # Gemini Reset 站点基础地址（末尾不要带斜杠）
+    baseUrl: https://geminireset.com
+    # 请求超时（毫秒）
+    timeoutMs: 12000
+    # 本地缓存秒数（上游响应头 max-age=60，最低 30 秒，默认 60 秒）
+    cacheSeconds: 60
+    # 可选独立 HTTP/HTTPS 代理，例如 http://127.0.0.1:7890
+    proxy: ""
+    # 当 gemini.api.proxy 留空时，是否继承顶部 api.proxy
+    inheritProxy: true
+    # 数据源监控陈旧判定阈值（分钟）
+    staleMinutes: 30
+  push:
+    # 是否启用 Gemini 独立定时轮询推送
+    enabled: true
+    # 轮询 Cron 表达式（建议 10~15 分钟一次，默认每 12 分钟）
+    cron: "17 */12 * * * *"
+    # 是否推送已确认的重置事件
+    notifyReset: true
+    # 是否推送待兑现重置预告
+    notifyPromise: true
+    # 是否推送额度/缓存调整事件
+    notifyLimitChange: true
+    # 是否推送数据源追踪器监控异常或恢复（仅反映追踪器健康度，非 Google 官方服务状态）
+    notifyMonitorChange: false
+    # Gemini 独立推送群列表（与群内 #gemini订阅 / #gemini关闭推送 双向同步，不继承 Codex 订阅）
+    groups: []
+    # Gemini 独立私聊推送用户列表（默认空，不继承 Codex 订阅）
+    privateUsers: []
+    # 发送失败重试初始退避秒数（后续按指数退避，上限 1 小时）
+    retryBaseSeconds: 180
+    # 单目标单事件最大重试次数
+    maxRetries: 5
