@@ -1160,7 +1160,7 @@ body {
 
 [data-theme='sakura'] .doc-title,
 [data-theme='starlight'] .doc-title {
-  font-style: italic;
+  font-style: normal;
   letter-spacing: 0.01em;
 }
 
